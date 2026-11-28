@@ -4454,6 +4454,14 @@ loadAdmin=async function(){var r=await oL2.apply(this,arguments);try{await carre
   addBtn();
 })();
 </script>
+<script>
+// Link com ?plano=vip (e-mails e site): abre a assinatura do VIP assim que o aluno Free estiver logado.
+(function(){try{var q=new URLSearchParams(location.search);if(q.get('plano')==='vip')sessionStorage.setItem('tbf_quer_vip','1');}catch(e){}
+var n=0,it=setInterval(function(){n++;try{if(sessionStorage.getItem('tbf_quer_vip')!=='1'){clearInterval(it);return;}
+if(typeof user!=='undefined'&&user&&typeof profile!=='undefined'&&profile){clearInterval(it);sessionStorage.removeItem('tbf_quer_vip');
+if(!profile.is_admin&&typeof podeVip==='function'&&!podeVip()&&typeof assinarPlano==='function')assinarPlano('vip');}}catch(e){}
+if(n>600)clearInterval(it);},1000);})();
+</script>
 </body>
 </html>
 
