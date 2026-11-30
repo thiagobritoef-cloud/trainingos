@@ -3068,11 +3068,11 @@ async function loadChat() {
   var profRes = ids.length ? await sb.from('profiles').select('id,nome,email,plano_treino').in('id', ids) : { data: [] };
   var names = {};
   (profRes.data || []).forEach(function(p) { names[p.id] = p; });
-  items.sort(function(a, b) { return ((names[a.user_id] || {}).plano_treino === 'vip' ? 0 : 1) - ((names[b.user_id] || {}).plano_treino === 'vip' ? 0 : 1); });
+  items.sort(function(a, b) { return new Date(b.created_at || 0) - new Date(a.created_at || 0); });
   el.innerHTML = items.map(function(m) {
     var p = names[m.user_id] || {};
     var nome = p.nome || p.email || 'Aluno';
-    var d = m.created_at ? new Date(m.created_at).toLocaleDateString('pt-BR') : '';
+    var d = m.created_at ? new Date(m.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
     return '<div class="card" style="margin-bottom:10px">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
       '<b style="font-size:16px">' + escChat(nome) + (p.plano_treino === 'vip' ? ' <span style="color:var(--g);font-size:12px;font-weight:800">VIP - PRIORIDADE</span>' : '') + '</b><span style="font-size:13px;color:var(--muted)">' + d + '</span></div>' +
