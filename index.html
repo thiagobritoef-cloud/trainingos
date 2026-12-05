@@ -16,8 +16,10 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
   --g:#4CAF50;--g2:#66BB6A;
-  --dark:#0a0a0a;--card:#181818;--border:#252525;
-  --text:#f0f0f0;--muted:#777
+  --dark:#0E1113;--card:#16191C;--card2:#1E2327;--border:#2A2F34;
+  --text:#F2F4F5;--muted:#A7B0B8;--muted2:#6E7880;
+  --vip:#F59E0B;--vip-txt:#FBBF24;--vip-soft:rgba(245,158,11,.12);
+  --err:#F87171;--err-bg:#DC2626;--warn:#FBBF24;--info:#60A5FA
 }
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--dark);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
 .screen{display:none;min-height:100vh;flex-direction:column}
@@ -33,7 +35,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .hdr-btns{display:flex;gap:8px}
 .ibtn{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 11px;cursor:pointer;font-size:16px;transition:.2s}
 .ibtn:hover{background:var(--border)}
-.ibtn.danger{color:#ff5252}
+.ibtn.danger{color:var(--err)}
 
 /* CONTENT */
 .cnt{flex:1;padding:16px;max-width:600px;margin:0 auto;width:100%}
@@ -56,9 +58,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .btn-p{background:var(--g);color:#000;box-shadow:0 4px 16px rgba(76,175,80,.28)}
 .btn-p:hover{background:var(--g2);box-shadow:0 6px 20px rgba(76,175,80,.4);transform:translateY(-1px)}
 .btn-p:active{transform:translateY(0)}
-.btn-p:disabled{background:#2a2a2a;color:#555;cursor:not-allowed}
+.btn-p:disabled{background:#2a2a2a;color:var(--muted);cursor:not-allowed}
 .btn-s{background:transparent;color:var(--g);border:1.5px solid var(--g);margin-top:8px}
-.btn-d{background:transparent;color:#ff5252;border:1.5px solid #ff5252;margin-top:8px}
+.btn-d{background:transparent;color:var(--err);border:1.5px solid #ff5252;margin-top:8px}
 
 /* AUTH */
 #screen-auth{align-items:center;justify-content:center;padding:24px}
@@ -75,7 +77,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 /* ALERTS */
 .alert{padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:16px;font-weight:700}
-.al-err{background:rgba(255,82,82,.12);color:#ff5252;border:1px solid rgba(255,82,82,.25)}
+.al-err{background:rgba(220,38,38,.14);color:var(--err);border:1px solid rgba(248,113,113,.35)}
+.al-err::before{content:"\26A0\FE0F  ";speak:never}
 .al-ok{background:rgba(107,168,58,.14);color:var(--g);border:1px solid rgba(107,168,58,.3)}
 
 /* LOADING */
@@ -223,7 +226,7 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
 .al-tile{background:#111;border:1px solid var(--border);border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer}
 .al-tile b{display:block;font-size:24px;font-weight:900;color:var(--text)}
 .al-tile span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
-.al-tile.ok b{color:var(--g)}.al-tile.warn b{color:#ffb300}.al-tile.bad b{color:#ff5252}
+.al-tile.ok b{color:var(--g)}.al-tile.warn b{color:#ffb300}.al-tile.bad b{color:var(--err)}
 .al-bar{margin-bottom:10px}
 .al-search{width:100%;box-sizing:border-box;background:#111;border:1px solid var(--border);color:var(--text);border-radius:12px;padding:12px 14px;font-size:15px}
 .al-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
@@ -243,7 +246,7 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
 .al-plan.p-fit{background:#1d3a5a;color:#7fc0ff}.al-plan.p-vip{background:#4a3a10;color:#ffd24d}.al-plan.p-free{background:#1f3a1f;color:var(--g)}
 .al-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .al-b{font-size:11px;font-weight:800;padding:4px 9px;border-radius:8px;background:#222;color:var(--muted)}
-.al-b.ok{background:#14301a;color:var(--g)}.al-b.warn{background:#3a2e0a;color:#ffb300}.al-b.bad{background:#3a1414;color:#ff6b6b}
+.al-b.ok{background:#14301a;color:var(--g)}.al-b.warn{background:#3a2e0a;color:#ffb300}.al-b.bad{background:#3a1414;color:var(--err)}
 .al-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;text-align:center}
 .al-stats div{background:#111;border-radius:10px;padding:8px 2px}
 .al-stats b{display:block;font-size:18px;color:var(--g);font-weight:900}
@@ -255,7 +258,7 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
 .al-actions{display:flex;gap:6px}
 .al-actions button{flex:1;background:#111;border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 4px;font-size:12px;font-weight:800;cursor:pointer}
 .al-actions button.pri{background:var(--g);color:#000;border-color:var(--g)}
-.al-actions button.danger{color:#ff5252;border-color:#ff5252}
+.al-actions button.danger{color:var(--err);border-color:#ff5252}
 .al-actions button.danger.on{background:#ff5252;color:#fff}
 
 .adm-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
@@ -267,7 +270,7 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
 .adm-actions{display:flex;gap:6px;flex-wrap:wrap}
 .adm-actions button{flex:1;min-width:86px;background:#111;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 6px;font-size:10.5px;font-weight:800;cursor:pointer;text-transform:uppercase;letter-spacing:.3px}
 .adm-actions button.on{background:var(--g);color:#000;border-color:var(--g)}
-.adm-actions button.danger{color:#ff5252;border-color:#ff5252}
+.adm-actions button.danger{color:var(--err);border-color:#ff5252}
 .adm-actions button.danger.on{background:#ff5252;color:#fff;border-color:#ff5252}
 .badge-pro{background:var(--g);color:#000}
 .badge-block{background:#ff5252;color:#fff;border-color:#ff5252}
@@ -286,7 +289,7 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
 #install-banner.show{display:block}
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
 .ib-title{font-weight:900;color:var(--g);margin-bottom:6px;font-size:16px}
-.ib-text{font-size:16px;color:#aaa;margin-bottom:12px;line-height:1.6}
+.ib-text{font-size:16px;color:var(--muted);margin-bottom:12px;line-height:1.6}
 
 /* PRINT */
 @media print{
@@ -482,7 +485,7 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
       <button class="btn btn-p" id="p-save-btn" onclick="saveProfile()">Salvar Perfil</button>
 
 <div style="text-align:center;margin-top:10px;font-size:12px"><a href="privacidade.html" target="_blank" style="color:var(--muted)">Política de Privacidade</a></div>
-<div style="text-align:center;margin-top:48px"><a href="#" onclick="excluirMinhaConta();return false" style="color:#e55;font-size:12px;text-decoration:underline">Excluir minha conta</a></div>
+<div style="text-align:center;margin-top:48px"><a href="#" onclick="excluirMinhaConta();return false" style="color:var(--err);font-size:12px;text-decoration:underline">Excluir minha conta</a></div>
     </div>
     <!-- movido para telas dedicadas -->
   </div>
@@ -520,7 +523,7 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
 </div>
 
 <div class="list-row" onclick="irSuporte()">
-<div class="list-row-txt">Tobi, sua assistente com IA <span style="font-size:11px;font-weight:800;color:var(--g);border:1px solid var(--g);border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:middle">VIP</span></div>
+<div class="list-row-txt">Tobi, sua assistente com IA <span style="font-size:11px;font-weight:800;color:var(--vip-txt);border:1px solid var(--vip);border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:middle">VIP</span></div>
 <div class="row-chev">&#8250;</div>
 </div>
 
@@ -686,7 +689,7 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
 <button type="button" class="btn btn-s" style="margin-top:8px" onclick="ditarVoz('ajuste-txt', this)">&#127908; Falar em vez de escrever</button>
       <button class="btn btn-p" style="margin-top:10px" onclick="pedirAjuste()" id="ajuste-btn">Pedir ajuste</button>
       <button class="btn btn-s" style="display:none" onclick="adminGerarNovoTreino()" id="admin-gen-new-btn">&#9889; Gerar treino totalmente novo (nao conta nos creditos do aluno)</button>
-      <div id="ajuste-loading" style="display:none;padding:14px 0" class="loading"><div class="spin"></div><div style="margin-top:8px;font-size:16px;color:#555">Reformulando seu treino com o m&eacute;todo TBF... at&eacute; 2 minutos</div></div>
+      <div id="ajuste-loading" style="display:none;padding:14px 0" class="loading"><div class="spin"></div><div style="margin-top:8px;font-size:16px;color:var(--muted)">Reformulando seu treino com o m&eacute;todo TBF... at&eacute; 2 minutos</div></div>
       <div id="ajuste-err" style="display:none;margin-top:8px"></div>
     </div>
   </div>
@@ -1561,7 +1564,7 @@ function renderHomeProfile() {
     el.innerHTML += '<div style="margin-top:10px;font-size:16px;color:#ff8a65"><strong>Restrições:</strong> ' + p.restricoes + '</div>';
   }
   if (p.materiais) {
-    el.innerHTML += '<div style="margin-top:6px;font-size:16px;color:#aaa"><strong>Materiais:</strong> ' + p.materiais + '</div>';
+    el.innerHTML += '<div style="margin-top:6px;font-size:16px;color:var(--muted)"><strong>Materiais:</strong> ' + p.materiais + '</div>';
   }
   el.innerHTML += '<button class="ibtn" style="margin-top:12px;width:100%" onclick="goProfile()">&#9998; Editar dados do aluno</button>';
 }
@@ -1684,7 +1687,7 @@ var res = await sb.from('workouts')
 .order('created_at', { ascending: false });
 
 if (res.error || !res.data || !res.data.length) {
-el.innerHTML = '<div class="loading" style="padding:20px 0"><p style="color:#555;font-size:16px">Nenhum treino ainda.<br>Gere seu primeiro treino acima!</p></div>';
+el.innerHTML = '<div class="loading" style="padding:20px 0"><p style="color:var(--muted);font-size:16px">Nenhum treino ainda.<br>Gere seu primeiro treino acima!</p></div>';
 window.__latestWorkoutId = null;
 return;
 }
@@ -1736,7 +1739,7 @@ function vipModal(tit, txt) {
   if (typeof podeVip === 'function' && podeVip()) return;
   var ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px';
-  ov.innerHTML = '<div style="background:#181818;border:1px solid var(--g);border-radius:14px;max-width:420px;width:100%;padding:20px;color:#f0f0f0;font-size:15px;line-height:1.5;text-align:center"><div style="font-size:12px;font-weight:800;letter-spacing:1px;color:var(--g);margin-bottom:6px">RECURSO VIP</div><div style="font-size:18px;font-weight:800;margin-bottom:8px">' + tit + '</div><div style="color:#cfcfcf;margin-bottom:12px">' + txt + '</div><div style="text-align:left;font-size:13px;color:#cfcfcf;background:#111;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:14px;line-height:1.6"><b style="color:#f0f0f0">Free</b>: 1 treino por mês, histórico dos últimos 3 registros.<br><b style="color:var(--g)">VIP</b>: até 10 treinos e 30 ajustes por mês, carga sugerida, troca de exercício, Tobi e histórico completo.</div><div class="msg" id="vm-msg"></div><button class="btn btn-p" id="vm-yes">Assinar VIP - ' + precoVipTxt() + '</button><button class="btn" id="vm-no" style="margin-top:8px">Agora não</button><div style="font-size:12px;color:var(--muted);margin-top:10px">7 dias para desistir, com reembolso.</div></div>';
+  ov.innerHTML = '<div style="background:var(--card);border:1px solid var(--vip);border-radius:14px;max-width:420px;width:100%;padding:20px;color:var(--text);font-size:15px;line-height:1.5;text-align:center"><div style="font-size:12px;font-weight:800;letter-spacing:1px;color:var(--vip-txt);margin-bottom:6px">&#9733; RECURSO VIP</div><div style="font-size:18px;font-weight:800;margin-bottom:8px">' + tit + '</div><div style="color:#cfcfcf;margin-bottom:12px">' + txt + '</div><div style="text-align:left;font-size:13px;color:#cfcfcf;background:#111;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:14px;line-height:1.6"><b style="color:#f0f0f0">Free</b>: 1 treino por mês, histórico dos últimos 3 registros.<br><b style="color:var(--vip-txt)">VIP</b>: até 10 treinos e 30 ajustes por mês, carga sugerida, troca de exercício, Tobi e histórico completo.</div><div class="msg" id="vm-msg"></div><button class="btn btn-p" id="vm-yes">Assinar VIP - ' + precoVipTxt() + '</button><button class="btn" id="vm-no" style="margin-top:8px">Agora não</button><div style="font-size:12px;color:var(--muted);margin-top:10px">7 dias para desistir, com reembolso.</div></div>';
   document.body.appendChild(ov);
   ov.querySelector('#vm-no').onclick = function () { ov.remove(); };
   ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
@@ -1744,7 +1747,7 @@ function vipModal(tit, txt) {
 }
 function bannerVip(txt) {
   if (podeVip()) return '';
-  return '<div style="margin:12px 0;padding:14px;border:1px solid var(--g);border-radius:12px;text-align:center;font-size:14px"><div style="font-weight:800;margin-bottom:6px">Recurso VIP</div><div style="color:var(--muted);margin-bottom:10px">' + txt + '</div><div style="font-size:12px;color:#cfcfcf;margin-bottom:10px">No VIP: até 10 treinos e 30 ajustes por mês, carga sugerida, troca de exercício, Tobi e histórico completo.</div><button class="btn btn-p" onclick="vipModal(\'Liberar no VIP\', ' + JSON.stringify(String(txt).replace(/<[^>]+>/g, '')).replace(/"/g, '&quot;') + ')">Assinar VIP - ' + precoVipTxt() + '</button><div style="font-size:12px;color:var(--muted);margin-top:6px">7 dias para desistir, com reembolso.</div></div>';
+  return '<div style="margin:12px 0;padding:14px;border:1px solid var(--vip);background:var(--vip-soft);border-radius:12px;text-align:center;font-size:14px"><div style="font-weight:800;margin-bottom:6px;color:var(--vip-txt)">&#9733; Recurso VIP</div><div style="color:var(--muted);margin-bottom:10px">' + txt + '</div><div style="font-size:12px;color:#cfcfcf;margin-bottom:10px">No VIP: até 10 treinos e 30 ajustes por mês, carga sugerida, troca de exercício, Tobi e histórico completo.</div><button class="btn btn-p" onclick="vipModal(\'Liberar no VIP\', ' + JSON.stringify(String(txt).replace(/<[^>]+>/g, '')).replace(/"/g, '&quot;') + ')">Assinar VIP - ' + precoVipTxt() + '</button><div style="font-size:12px;color:var(--muted);margin-top:6px">7 dias para desistir, com reembolso.</div></div>';
 }
 function aplicarGateSuporte() {
   var c = document.getElementById('rc-card');
@@ -2418,11 +2421,11 @@ async function renderCutucada(){var el=document.getElementById('cutucada-area');
 // === SUS: questionário de usabilidade ===
 var SUS_Q=['Eu gostaria de usar este app com frequência.','Achei o app desnecessariamente complexo.','Achei o app fácil de usar.','Acho que precisaria de ajuda de outra pessoa para usar o app.','As funções do app estão bem integradas.','Achei que o app tem muitas inconsistências.','Imagino que a maioria das pessoas aprenderia a usar o app rapidamente.','Achei o app muito trabalhoso de usar.','Eu me senti confiante usando o app.','Precisei aprender muitas coisas antes de conseguir usar o app.'];
 async function talvezSUS(){try{if(!user||!profile||profile.is_admin)return;if(localStorage.getItem('tos_sus_'+user.id))return;var criado=new Date(user.created_at||Date.now());var dias=Math.floor((Date.now()-criado)/864e5);if(dias<14)return;var d=await __ppDados();if(!d||d.l<1)return;var r=await sb.from('sus_respostas').select('id').eq('user_id',user.id).limit(1);if(r.data&&r.data.length){localStorage.setItem('tos_sus_'+user.id,'1');return}abrirSUS(dias)}catch(e){}}
-function abrirSUS(dias){var ov=document.createElement('div');ov.id='sus-ov';ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99999;overflow:auto;padding:14px';var esc=['Discordo totalmente','','','','Concordo totalmente'];ov.innerHTML='<div style="background:#181818;border:1px solid var(--border);border-radius:14px;max-width:520px;margin:0 auto;padding:18px;color:#f0f0f0"><div style="font-size:18px;font-weight:800">Como está sendo usar o app?</div><div style="font-size:13px;color:var(--muted);margin:4px 0 12px">10 frases rápidas, cerca de 1 minuto. As respostas servem só para melhorar o app.</div>'+SUS_Q.map(function(q,i){return '<div style="margin:12px 0"><div style="font-size:15px;margin-bottom:6px">'+(i+1)+'. '+q+'</div><div style="display:flex;gap:6px">'+[1,2,3,4,5].map(function(v){return '<label style="flex:1;text-align:center;border:1px solid var(--border);border-radius:8px;padding:6px 0;cursor:pointer;font-size:14px"><input type="radio" name="sus'+i+'" value="'+v+'" style="display:block;margin:0 auto 2px">'+v+'</label>'}).join('')+'</div></div>'}).join('')+'<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>1 = '+esc[0]+'</span><span>5 = '+esc[4]+'</span></div><textarea id="sus-com" rows="2" placeholder="Quer comentar algo? (opcional)" style="width:100%;box-sizing:border-box;margin-top:10px"></textarea><div class="msg" id="sus-msg"></div><button class="btn btn-p" id="sus-ok" style="margin-top:10px">Enviar</button><button class="btn" id="sus-no" style="margin-top:8px">Agora não</button></div>';document.body.appendChild(ov);ov.querySelector('#sus-no').onclick=function(){try{localStorage.setItem('tos_sus_adiado_'+user.id,String(Date.now()))}catch(e){}ov.remove()};ov.querySelector('#sus-ok').onclick=async function(){var resp=[];for(var i=0;i<10;i++){var c=ov.querySelector('input[name="sus'+i+'"]:checked');if(!c){showMsg('sus-msg','Falta responder a frase '+(i+1)+'.');return}resp.push(parseInt(c.value,10))}var soma=0;resp.forEach(function(v,i){soma+=(i%2===0)?(v-1):(5-v)});var score=Math.round(soma*2.5*10)/10;this.disabled=true;var ins=await sb.from('sus_respostas').insert({user_id:user.id,respostas:resp,score:score,plano:planoStatus().tipo,dias_de_uso:dias,comentario:(document.getElementById('sus-com').value||'').slice(0,500)||null});if(ins.error){showMsg('sus-msg','Não conseguimos enviar agora. Tente de novo em instantes.');this.disabled=false;return}try{localStorage.setItem('tos_sus_'+user.id,'1')}catch(e){}ov.remove();showToast('Obrigado! Sua resposta ajuda a melhorar o app.','&#128079;')}}
+function abrirSUS(dias){var ov=document.createElement('div');ov.id='sus-ov';ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99999;overflow:auto;padding:14px';var esc=['Discordo totalmente','','','','Concordo totalmente'];ov.innerHTML='<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;max-width:520px;margin:0 auto;padding:18px;color:#f0f0f0"><div style="font-size:18px;font-weight:800">Como está sendo usar o app?</div><div style="font-size:13px;color:var(--muted);margin:4px 0 12px">10 frases rápidas, cerca de 1 minuto. As respostas servem só para melhorar o app.</div>'+SUS_Q.map(function(q,i){return '<div style="margin:12px 0"><div style="font-size:15px;margin-bottom:6px">'+(i+1)+'. '+q+'</div><div style="display:flex;gap:6px">'+[1,2,3,4,5].map(function(v){return '<label style="flex:1;text-align:center;border:1px solid var(--border);border-radius:8px;padding:6px 0;cursor:pointer;font-size:14px"><input type="radio" name="sus'+i+'" value="'+v+'" style="display:block;margin:0 auto 2px">'+v+'</label>'}).join('')+'</div></div>'}).join('')+'<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>1 = '+esc[0]+'</span><span>5 = '+esc[4]+'</span></div><textarea id="sus-com" rows="2" placeholder="Quer comentar algo? (opcional)" style="width:100%;box-sizing:border-box;margin-top:10px"></textarea><div class="msg" id="sus-msg"></div><button class="btn btn-p" id="sus-ok" style="margin-top:10px">Enviar</button><button class="btn" id="sus-no" style="margin-top:8px">Agora não</button></div>';document.body.appendChild(ov);ov.querySelector('#sus-no').onclick=function(){try{localStorage.setItem('tos_sus_adiado_'+user.id,String(Date.now()))}catch(e){}ov.remove()};ov.querySelector('#sus-ok').onclick=async function(){var resp=[];for(var i=0;i<10;i++){var c=ov.querySelector('input[name="sus'+i+'"]:checked');if(!c){showMsg('sus-msg','Falta responder a frase '+(i+1)+'.');return}resp.push(parseInt(c.value,10))}var soma=0;resp.forEach(function(v,i){soma+=(i%2===0)?(v-1):(5-v)});var score=Math.round(soma*2.5*10)/10;this.disabled=true;var ins=await sb.from('sus_respostas').insert({user_id:user.id,respostas:resp,score:score,plano:planoStatus().tipo,dias_de_uso:dias,comentario:(document.getElementById('sus-com').value||'').slice(0,500)||null});if(ins.error){showMsg('sus-msg','Não conseguimos enviar agora. Tente de novo em instantes.');this.disabled=false;return}try{localStorage.setItem('tos_sus_'+user.id,'1')}catch(e){}ov.remove();showToast('Obrigado! Sua resposta ajuda a melhorar o app.','&#128079;')}}
 (function(){var n=0,iv=setInterval(function(){n++;if(n>40){clearInterval(iv);return}if(typeof user!=='undefined'&&user&&typeof profile!=='undefined'&&profile){clearInterval(iv);try{var ad=localStorage.getItem('tos_sus_adiado_'+user.id);if(ad&&Date.now()-Number(ad)<7*864e5)return}catch(e){}setTimeout(talvezSUS,20000)}},3000)})();
 
 // === ADMIN: funil e SUS ===
-async function carregarPainelUX(){var el=document.getElementById('ux-out');if(!el)return;el.innerHTML='<div class="loading"><div class="spin"></div></div>';try{var r=await sb.rpc('painel_ux');if(r.error)throw r.error;var d=r.data||{};var f=d.funil||[],su=d.sus||[];var th='style="text-align:left;padding:4px 6px;font-size:12px;color:var(--muted)"',td='style="padding:4px 6px;font-size:13px;border-top:1px solid var(--border)"';var t1='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><tr><th '+th+'>Semana</th><th '+th+'>Plano</th><th '+th+'>Cadastros</th><th '+th+'>Perfil</th><th '+th+'>Gerou</th><th '+th+'>Registrou</th><th '+th+'>Ativos 7d</th><th '+th+'>Ativos 30d</th></tr>'+f.map(function(x){return '<tr><td '+td+'>'+__fmtD(String(x.semana))+'</td><td '+td+'>'+escChat(x.plano)+'</td><td '+td+'>'+x.cadastros+'</td><td '+td+'>'+x.perfil_completo+'</td><td '+td+'>'+x.gerou_treino+'</td><td '+td+'>'+x.registrou_treino+'</td><td '+td+'>'+x.ativos_7d+'</td><td '+td+'>'+x.ativos_30d+'</td></tr>'}).join('')+'</table></div>';var t2=su.length?su.map(function(x){return '<div style="font-size:14px;margin:4px 0">'+escChat(x.plano)+': SUS médio <b>'+x.sus_medio+'</b> ('+x.respostas+' respostas)</div>'}).join(''):'<div style="font-size:14px;color:var(--muted)">Ainda sem respostas. O questionário aparece para alunos com 14 dias de uso e pelo menos 1 treino registrado.</div>';el.innerHTML='<div style="font-weight:700;margin:10px 0 4px">Funil por semana de cadastro</div>'+t1+'<div style="font-weight:700;margin:14px 0 4px">SUS (meta: 68 ou mais)</div>'+t2+'<div style="font-size:12px;color:var(--muted);margin-top:8px">Amostras pequenas não permitem generalizar. Cruze o SUS com o funil antes de decidir.</div>'}catch(e){el.innerHTML='<div style="font-size:14px;color:#e55">Não foi possível carregar: '+escChat(e.message||e)+'</div>'}}
+async function carregarPainelUX(){var el=document.getElementById('ux-out');if(!el)return;el.innerHTML='<div class="loading"><div class="spin"></div></div>';try{var r=await sb.rpc('painel_ux');if(r.error)throw r.error;var d=r.data||{};var f=d.funil||[],su=d.sus||[];var th='style="text-align:left;padding:4px 6px;font-size:12px;color:var(--muted)"',td='style="padding:4px 6px;font-size:13px;border-top:1px solid var(--border)"';var t1='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><tr><th '+th+'>Semana</th><th '+th+'>Plano</th><th '+th+'>Cadastros</th><th '+th+'>Perfil</th><th '+th+'>Gerou</th><th '+th+'>Registrou</th><th '+th+'>Ativos 7d</th><th '+th+'>Ativos 30d</th></tr>'+f.map(function(x){return '<tr><td '+td+'>'+__fmtD(String(x.semana))+'</td><td '+td+'>'+escChat(x.plano)+'</td><td '+td+'>'+x.cadastros+'</td><td '+td+'>'+x.perfil_completo+'</td><td '+td+'>'+x.gerou_treino+'</td><td '+td+'>'+x.registrou_treino+'</td><td '+td+'>'+x.ativos_7d+'</td><td '+td+'>'+x.ativos_30d+'</td></tr>'}).join('')+'</table></div>';var t2=su.length?su.map(function(x){return '<div style="font-size:14px;margin:4px 0">'+escChat(x.plano)+': SUS médio <b>'+x.sus_medio+'</b> ('+x.respostas+' respostas)</div>'}).join(''):'<div style="font-size:14px;color:var(--muted)">Ainda sem respostas. O questionário aparece para alunos com 14 dias de uso e pelo menos 1 treino registrado.</div>';el.innerHTML='<div style="font-weight:700;margin:10px 0 4px">Funil por semana de cadastro</div>'+t1+'<div style="font-weight:700;margin:14px 0 4px">SUS (meta: 68 ou mais)</div>'+t2+'<div style="font-size:12px;color:var(--muted);margin-top:8px">Amostras pequenas não permitem generalizar. Cruze o SUS com o funil antes de decidir.</div>'}catch(e){el.innerHTML='<div style="font-size:14px;color:var(--err)">Não foi possível carregar: '+escChat(e.message||e)+'</div>'}}
 
 // === MEUS RESULTADOS: painel de progresso ===
 var __resPer = 8, __resEx = null;
@@ -2600,7 +2603,7 @@ function confirmarTermosPlano() {
   return new Promise(function (resolve) {
     var ov = document.createElement('div');
     ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px';
-    ov.innerHTML = '<div style="background:#181818;border:1px solid #252525;border-radius:14px;max-width:420px;width:100%;padding:20px;color:#f0f0f0;font-size:14px;line-height:1.5">' +
+    ov.innerHTML = '<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;max-width:420px;width:100%;padding:20px;color:#f0f0f0;font-size:14px;line-height:1.5">' +
       '<div style="font-size:17px;font-weight:700;margin-bottom:8px">Confirmar assinatura</div>' +
       '<div style="color:#cfcfcf;margin-bottom:10px"><b>' + (bnOn() ? 'R$ 19,99/mês por 12 meses. Depois, o valor vigente da tabela, hoje R$ 29,90/mês, com aviso prévio por e-mail.' : 'R$ 29,90/mês.') + '</b> Ao assinar, você autoriza a <b>cobrança recorrente mensal</b> no cartão informado, renovada automaticamente até o cancelamento. Para cancelar, use o botão <b>Gerenciar assinatura</b> no Perfil (ou, se preferir, escreva para <b>contato2bfitness@gmail.com</b>). O acesso continua até o fim do período já pago. Você tem 7 dias para desistir, com reembolso, conforme o Código de Defesa do Consumidor.</div>' +
       '<label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;margin-bottom:14px"><input type="checkbox" id="tp-ok" style="margin-top:3px"><span>Li e aceito os <a href="termos.html" target="_blank" style="color:#4CAF50">Termos de Uso</a>, incluindo cobrança e cancelamento.</span></label>' +
@@ -3011,9 +3014,9 @@ switchAdminView=function(t){var tv=document.getElementById('tobi-adm-view');if(t
 async function renderTobiAdmin(){var el=document.getElementById('tobi-adm-view');if(!el)return;el.innerHTML='<div class="loading"><div class="spin"></div></div>';try{var since=new Date(Date.now()-30*864e5).toISOString();var rs=await Promise.all([sb.from('tobi_mensagens').select('user_id,role,content,created_at').gte('created_at',since).order('created_at',{ascending:false}).limit(1500),sb.from('cancelamento_motivos').select('*').order('created_at',{ascending:false}).limit(100),sb.from('tobi_escalacoes').select('*').order('created_at',{ascending:false}).limit(60),sb.from('uso_ia').select('custo_brl').eq('funcao','suporte-ia').gte('created_at',since).limit(5000)]);var msgs=rs[0].data||[],mot=rs[1].data||[],esc=rs[2].data||[],uso=rs[3].data||[];var ids={};msgs.forEach(function(m){ids[m.user_id]=1});mot.forEach(function(m){ids[m.user_id]=1});esc.forEach(function(m){ids[m.user_id]=1});var idl=Object.keys(ids);var nomes={};if(idl.length){var pr=await sb.from('profiles').select('id,nome').in('id',idl);(pr.data||[]).forEach(function(p){nomes[p.id]=p.nome||'Aluno'})}
 var nm=function(id){return tobiEh(nomes[id]||'Aluno')};var d7=Date.now()-7*864e5;var m7=msgs.filter(function(m){return new Date(m.created_at).getTime()>d7&&m.role==='user'});var u7={};m7.forEach(function(m){u7[m.user_id]=1});var abertas=esc.filter(function(e){return e.status==='aberta'});var custo=uso.reduce(function(a,b){return a+(Number(b.custo_brl)||0)},0);
 var h='<div class="card"><div class="ctitle">Tobi (suporte com IA)</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center"><div><b style="font-size:22px">'+m7.length+'</b><div style="font-size:12px;color:var(--muted)">perguntas (7d)</div></div><div><b style="font-size:22px">'+Object.keys(u7).length+'</b><div style="font-size:12px;color:var(--muted)">alunos (7d)</div></div><div><b style="font-size:22px">'+abertas.length+'</b><div style="font-size:12px;color:var(--muted)">casos abertos</div></div><div><b style="font-size:22px">R$ '+custo.toFixed(2).replace('.',',')+'</b><div style="font-size:12px;color:var(--muted)">custo IA (30d)</div></div></div></div>';
-h+='<div class="card"><div class="ctitle">Casos encaminhados ao Thiago</div>';if(!esc.length)h+='<p style="color:var(--muted);font-size:15px">Nenhum caso ainda.</p>';esc.forEach(function(e){var ab=e.status==='aberta';h+='<div style="padding:10px 0;border-top:1px solid #2a2a2a"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+nm(e.user_id)+'</b><span style="font-size:12px;color:var(--muted)">'+tobiAdmData(e.created_at)+'</span></div><div style="font-size:15px;margin:4px 0">'+tobiEh(e.resumo)+'</div>'+(ab?'<button class="btn btn-s" style="padding:6px 12px" onclick="tobiAdmResolver('+e.id+')">Marcar como resolvido</button>':'<span style="font-size:12px;color:var(--g)">Resolvido</span>')+'</div>'});h+='</div>';
-var cat={};mot.forEach(function(m){var k=m.categoria||'outro';cat[k]=(cat[k]||0)+1});var rotulo={preco:'Preço',tempo:'Tempo',resultado:'Resultado',treino_inadequado:'Treino inadequado',app_problema:'Problema no app',lesao_saude:'Lesão ou saúde',outro:'Outro'};h+='<div class="card"><div class="ctitle">Motivos de cancelamento</div>';if(!mot.length)h+='<p style="color:var(--muted);font-size:15px">Nenhum motivo registrado ainda.</p>';else{h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">'+Object.keys(cat).map(function(k){return '<span style="background:#1f1f1f;border-radius:12px;padding:4px 10px;font-size:13px">'+tobiEh(rotulo[k]||k)+': <b>'+cat[k]+'</b></span>'}).join('')+'</div>';mot.slice(0,30).forEach(function(m){h+='<div style="padding:8px 0;border-top:1px solid #2a2a2a;font-size:15px"><b>'+nm(m.user_id)+'</b> <span style="font-size:12px;color:var(--muted)">'+tobiAdmData(m.created_at)+' · '+tobiEh(rotulo[m.categoria]||m.categoria||'')+'</span><div>'+tobiEh(m.motivo)+'</div></div>'})}h+='</div>';
-var por={};msgs.forEach(function(m){(por[m.user_id]=por[m.user_id]||[]).push(m)});var us=Object.keys(por).sort(function(a,b){return new Date(por[b][0].created_at)-new Date(por[a][0].created_at)});__tobiAdm=por;h+='<div class="card"><div class="ctitle">Conversas (30 dias)</div>';if(!us.length)h+='<p style="color:var(--muted);font-size:15px">Nenhuma conversa ainda.</p>';us.forEach(function(u){var l=por[u];var nU=l.filter(function(x){return x.role==='user'}).length;h+='<div style="padding:10px 0;border-top:1px solid #2a2a2a"><div style="display:flex;justify-content:space-between;cursor:pointer" onclick="tobiAdmAbrir(\''+u+'\')"><b>'+nm(u)+'</b><span style="font-size:12px;color:var(--muted)">'+nU+' perguntas · última '+tobiAdmData(l[0].created_at)+' ▾</span></div><div id="tadm-'+u+'" style="display:none;margin-top:8px"></div></div>'});h+='</div>';el.innerHTML=h}catch(e){el.innerHTML='<div class="card"><p style="color:#ff6b6b">Erro ao carregar a aba Tobi.</p></div>'}}
+h+='<div class="card"><div class="ctitle">Casos encaminhados ao Thiago</div>';if(!esc.length)h+='<p style="color:var(--muted);font-size:15px">Nenhum caso ainda.</p>';esc.forEach(function(e){var ab=e.status==='aberta';h+='<div style="padding:10px 0;border-top:1px solid var(--border)"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+nm(e.user_id)+'</b><span style="font-size:12px;color:var(--muted)">'+tobiAdmData(e.created_at)+'</span></div><div style="font-size:15px;margin:4px 0">'+tobiEh(e.resumo)+'</div>'+(ab?'<button class="btn btn-s" style="padding:6px 12px" onclick="tobiAdmResolver('+e.id+')">Marcar como resolvido</button>':'<span style="font-size:12px;color:var(--g)">Resolvido</span>')+'</div>'});h+='</div>';
+var cat={};mot.forEach(function(m){var k=m.categoria||'outro';cat[k]=(cat[k]||0)+1});var rotulo={preco:'Preço',tempo:'Tempo',resultado:'Resultado',treino_inadequado:'Treino inadequado',app_problema:'Problema no app',lesao_saude:'Lesão ou saúde',outro:'Outro'};h+='<div class="card"><div class="ctitle">Motivos de cancelamento</div>';if(!mot.length)h+='<p style="color:var(--muted);font-size:15px">Nenhum motivo registrado ainda.</p>';else{h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">'+Object.keys(cat).map(function(k){return '<span style="background:#1f1f1f;border-radius:12px;padding:4px 10px;font-size:13px">'+tobiEh(rotulo[k]||k)+': <b>'+cat[k]+'</b></span>'}).join('')+'</div>';mot.slice(0,30).forEach(function(m){h+='<div style="padding:8px 0;border-top:1px solid var(--border);font-size:15px"><b>'+nm(m.user_id)+'</b> <span style="font-size:12px;color:var(--muted)">'+tobiAdmData(m.created_at)+' · '+tobiEh(rotulo[m.categoria]||m.categoria||'')+'</span><div>'+tobiEh(m.motivo)+'</div></div>'})}h+='</div>';
+var por={};msgs.forEach(function(m){(por[m.user_id]=por[m.user_id]||[]).push(m)});var us=Object.keys(por).sort(function(a,b){return new Date(por[b][0].created_at)-new Date(por[a][0].created_at)});__tobiAdm=por;h+='<div class="card"><div class="ctitle">Conversas (30 dias)</div>';if(!us.length)h+='<p style="color:var(--muted);font-size:15px">Nenhuma conversa ainda.</p>';us.forEach(function(u){var l=por[u];var nU=l.filter(function(x){return x.role==='user'}).length;h+='<div style="padding:10px 0;border-top:1px solid var(--border)"><div style="display:flex;justify-content:space-between;cursor:pointer" onclick="tobiAdmAbrir(\''+u+'\')"><b>'+nm(u)+'</b><span style="font-size:12px;color:var(--muted)">'+nU+' perguntas · última '+tobiAdmData(l[0].created_at)+' ▾</span></div><div id="tadm-'+u+'" style="display:none;margin-top:8px"></div></div>'});h+='</div>';el.innerHTML=h}catch(e){el.innerHTML='<div class="card"><p style="color:var(--err)">Erro ao carregar a aba Tobi.</p></div>'}}
 function tobiAdmAbrir(u){var b=document.getElementById('tadm-'+u);if(!b)return;if(b.style.display!=='none'){b.style.display='none';return}var l=(__tobiAdm&&__tobiAdm[u]||[]).slice().reverse();b.innerHTML=l.map(function(m){var eu=m.role==='user';return '<div style="margin:4px 0;padding:8px 10px;border-radius:10px;font-size:14px;'+(eu?'background:#1e3a1e;margin-left:14%':'background:#1f1f1f;margin-right:14%')+'"><div style="font-size:11px;color:var(--muted)">'+(eu?'Aluno':'Tobi')+' · '+tobiAdmData(m.created_at)+'</div>'+tobiEh(eu?m.content:tobiLimpa(m.content))+'</div>'}).join('');b.style.display='block'}
 async function tobiAdmResolver(id){try{await sb.from('tobi_escalacoes').update({status:'resolvida'}).eq('id',id)}catch(e){}renderTobiAdmin()}
 function renderAdminTabs() {
@@ -3153,7 +3156,7 @@ async function loadDashboardAdmin() {
       loadDashboardAdmin();
     });
   } catch (e) {
-    el.innerHTML = '<div class="card"><p style="color:#e55">Erro ao carregar dashboard: ' + escChat((e && e.message) || String(e)) + '</p></div>';
+    el.innerHTML = '<div class="card"><p style="color:var(--err)">Erro ao carregar dashboard: ' + escChat((e && e.message) || String(e)) + '</p></div>';
   }
 }
 
@@ -3175,9 +3178,9 @@ async function loadChat() {
   if (!el) return;
   el.innerHTML = '<div class="loading"><div class="spin"></div></div>';
   var rcRes = await sb.from('reclamacoes').select('*').order('created_at', { ascending: false });
-  if (rcRes.error) { el.innerHTML = '<div class="loading" style="padding:20px 0"><p style="color:#e55;font-size:16px">' + escChat(rcRes.error.message) + '</p></div>'; return; }
+  if (rcRes.error) { el.innerHTML = '<div class="loading" style="padding:20px 0"><p style="color:var(--err);font-size:16px">' + escChat(rcRes.error.message) + '</p></div>'; return; }
   var items = rcRes.data || [];
-  if (!items.length) { el.innerHTML = '<div class="loading" style="padding:20px 0"><p style="color:#555;font-size:16px">Nenhuma mensagem recebida ainda.</p></div>'; return; }
+  if (!items.length) { el.innerHTML = '<div class="loading" style="padding:20px 0"><p style="color:var(--muted);font-size:16px">Nenhuma mensagem recebida ainda.</p></div>'; return; }
   var ids = items.map(function(m) { return m.user_id; }).filter(function(v, i, a) { return v && a.indexOf(v) === i; });
   var profRes = ids.length ? await sb.from('profiles').select('id,nome,email,plano_treino').in('id', ids) : { data: [] };
   var names = {};
@@ -3208,9 +3211,9 @@ async function loadPlanos() {
   if (!el) return;
   el.innerHTML = '<div class="loading"><div class="spin"></div></div>';
   var res = await sb.from('planos').select('*').order('preco', { ascending: true });
-  if (res.error) { el.innerHTML = '<div class="loading" style="padding:20px 0"><p style="color:#e55;font-size:16px">' + escChat(res.error.message) + '</p></div>'; return; }
+  if (res.error) { el.innerHTML = '<div class="loading" style="padding:20px 0"><p style="color:var(--err);font-size:16px">' + escChat(res.error.message) + '</p></div>'; return; }
   var items = res.data || [];
-  if (!items.length) { el.innerHTML = '<div class="loading" style="padding:20px 0"><p style="color:#555;font-size:16px">Nenhum plano cadastrado.</p></div>'; return; }
+  if (!items.length) { el.innerHTML = '<div class="loading" style="padding:20px 0"><p style="color:var(--muted);font-size:16px">Nenhum plano cadastrado.</p></div>'; return; }
   var html = items.map(function(p) {
     var precoTxt = Number(p.preco) > 0 ? ('R$ ' + Number(p.preco).toFixed(2).replace('.', ',') + ' / mes') : 'Gratuito';
     return '<div class="adm-card">' +
@@ -3302,7 +3305,7 @@ async function loadAdmin() {
 
   if (!alunos.length) {
     document.getElementById('adm-summary').innerHTML = '';
-    listEl.innerHTML = '<div class="loading" style="padding:20px 0"><p style="color:#555;font-size:16px">Nenhum aluno cadastrado ainda.</p></div>';
+    listEl.innerHTML = '<div class="loading" style="padding:20px 0"><p style="color:var(--muted);font-size:16px">Nenhum aluno cadastrado ainda.</p></div>';
     return;
   }
 
@@ -3713,7 +3716,7 @@ async function loadConvites() {
     var usosRes = await sb.from('convite_usos').select('convite_id').in('convite_id', geralIds);
     (usosRes.data || []).forEach(function(u) { usosMap[u.convite_id] = (usosMap[u.convite_id] || 0) + 1; });
   }
-  var html = '<div style="font-size:16px;color:#888;margin-bottom:6px">Convites enviados</div>';
+  var html = '<div style="font-size:16px;color:var(--muted);margin-bottom:6px">Convites enviados</div>';
   res.data.forEach(function(c) {
     if ((c.tipo !== 'geral' && c.status === 'aceito') || c.status === 'cancelado') return;
     var statusTxt, statusColor;
@@ -4007,7 +4010,7 @@ function __low(x){return String(x||'').toLowerCase()}
 function __exNome(e){return String((e&&(e.nome||e.exercicio||e.name))||'').trim()}
 async function trocarExercicio(wi,di,ei,btn){if(!podeVipPago()){vipModal('Trocar exercício é do VIP','No VIP você troca qualquer exercício por um equivalente com um toque, o app sugere a carga de cada treino e a Tobi tira suas dúvidas na hora.');return}if(window.__ex){showToast('Feche o treino em andamento para trocar um exercício','&#9888;&#65039;');return}var S=window.__rdS;if(!S||!S[di]||!S[di].exercicios||!S[di].exercicios[ei])return;if(btn)btn.disabled=true;try{if(!__exCat){var rc=await sb.from('exercicios').select('exercicio,grupo_muscular,subgrupo,equipamento,nivel,padrao_movimento,variacoes,contraindicacoes,video_url');if(rc.error||!rc.data)throw new Error('cat');__exCat=rc.data}var ex=S[di].exercicios[ei];var nome=__exNome(ex);var low=__low;var cur=__exCat.find(function(c){return low(c.exercicio)===low(nome)});if(!cur){showToast('Sem equivalente para este exercício','');return}var p=(typeof profile!=='undefined'&&profile)?profile:{};var mat=low(p.materiais),rest=low(p.restricoes);var used={};S.forEach(function(s){(s.exercicios||[]).forEach(function(e){used[low(__exNome(e))]=1})});var semEq=/sem equip|peso do corpo|nenhum|casa|calistenia/.test(mat)&&mat.length<80;var cands=__exCat.filter(function(c){if(low(c.exercicio)===low(nome)||used[low(c.exercicio)])return false;if(c.grupo_muscular!==cur.grupo_muscular)return false;if(rest&&c.contraindicacoes){var cs=low(c.contraindicacoes).split(/[,;|]/);for(var i=0;i<cs.length;i++){var t=cs[i].trim();if(t.length>3&&rest.indexOf(t)>-1)return false}}if(mat&&c.equipamento){var eq=low(c.equipamento);if(semEq&&!/(peso|corpo|nenhum|sem)/.test(eq))return false}return true});cands.forEach(function(c){var s=0;if(cur.padrao_movimento&&c.padrao_movimento===cur.padrao_movimento)s+=4;if(cur.subgrupo&&c.subgrupo===cur.subgrupo)s+=3;if(cur.nivel&&c.nivel===cur.nivel)s+=1;if(low(cur.variacoes).indexOf(low(c.exercicio))>-1)s+=5;c.__s=s+Math.random()*0.5});cands.sort(function(a,b){return b.__s-a.__s});if(!cands.length){showToast('Sem equivalente disponível','');return}swapModal(S,di,ei,wi,cur,cands.slice(0,6),0)}catch(e){showToast('Não foi possível trocar agora','')}finally{if(btn)btn.disabled=false}}
 function __swapCol(tit,c,ex){var v=c&&c.video_url?'<a href="'+escChat(c.video_url)+'" target="_blank" rel="noopener" style="color:var(--g);font-size:13px">&#9654; Ver vídeo</a>':'<span style="font-size:13px;color:var(--muted)">Sem vídeo</span>';return '<div style="flex:1;min-width:0;background:#111;border:1px solid var(--border);border-radius:12px;padding:12px"><div style="font-size:11px;font-weight:800;letter-spacing:1px;color:var(--muted);margin-bottom:6px">'+tit+'</div><div style="font-weight:800;font-size:15px;line-height:1.3;margin-bottom:8px">'+escChat(c?c.exercicio:__exNome(ex))+'</div><div style="font-size:13px;color:#cfcfcf;line-height:1.5">Músculo: '+escChat((c&&c.grupo_muscular)||'-')+(c&&c.subgrupo?' ('+escChat(c.subgrupo)+')':'')+'<br>Equipamento: '+escChat((c&&c.equipamento)||'-')+'</div><div style="margin-top:8px">'+v+'</div></div>'}
-function swapModal(S,di,ei,wi,cur,cands,k){var nv=cands[k%cands.length];var ex=S[di].exercicios[ei];var ov=document.createElement('div');ov.id='swap-ov';ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px';ov.innerHTML='<div style="background:#181818;border:1px solid var(--border);border-radius:14px;max-width:520px;width:100%;padding:18px;color:#f0f0f0"><div style="font-size:18px;font-weight:800;margin-bottom:4px">Trocar exercício?</div><div style="font-size:13px;color:var(--muted);margin-bottom:12px">Nada muda no seu treino até você confirmar. Séries, repetições e método continuam os mesmos.</div><div style="display:flex;gap:8px;align-items:stretch">'+__swapCol('ATUAL',cur,ex)+'<div style="align-self:center;color:var(--g);font-size:20px">&#8594;</div>'+__swapCol('PROPOSTO',nv,null)+'</div><button class="btn btn-p" id="sw-ok" style="margin-top:14px">Confirmar troca</button>'+(cands.length>1?'<button class="btn btn-s" id="sw-next" style="margin-top:8px">Ver outra opção ('+((k%cands.length)+1)+' de '+cands.length+')</button>':'')+'<button class="btn" id="sw-no" style="margin-top:8px">Cancelar</button></div>';document.body.appendChild(ov);var fechar=function(){ov.remove()};ov.onclick=function(e){if(e.target===ov)fechar()};ov.querySelector('#sw-no').onclick=fechar;var nx=ov.querySelector('#sw-next');if(nx)nx.onclick=function(){fechar();swapModal(S,di,ei,wi,cur,cands,k+1)};ov.querySelector('#sw-ok').onclick=function(){fechar();aplicarTroca(S,di,ei,wi,nv)}}
+function swapModal(S,di,ei,wi,cur,cands,k){var nv=cands[k%cands.length];var ex=S[di].exercicios[ei];var ov=document.createElement('div');ov.id='swap-ov';ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px';ov.innerHTML='<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;max-width:520px;width:100%;padding:18px;color:#f0f0f0"><div style="font-size:18px;font-weight:800;margin-bottom:4px">Trocar exercício?</div><div style="font-size:13px;color:var(--muted);margin-bottom:12px">Nada muda no seu treino até você confirmar. Séries, repetições e método continuam os mesmos.</div><div style="display:flex;gap:8px;align-items:stretch">'+__swapCol('ATUAL',cur,ex)+'<div style="align-self:center;color:var(--g);font-size:20px">&#8594;</div>'+__swapCol('PROPOSTO',nv,null)+'</div><button class="btn btn-p" id="sw-ok" style="margin-top:14px">Confirmar troca</button>'+(cands.length>1?'<button class="btn btn-s" id="sw-next" style="margin-top:8px">Ver outra opção ('+((k%cands.length)+1)+' de '+cands.length+')</button>':'')+'<button class="btn" id="sw-no" style="margin-top:8px">Cancelar</button></div>';document.body.appendChild(ov);var fechar=function(){ov.remove()};ov.onclick=function(e){if(e.target===ov)fechar()};ov.querySelector('#sw-no').onclick=fechar;var nx=ov.querySelector('#sw-next');if(nx)nx.onclick=function(){fechar();swapModal(S,di,ei,wi,cur,cands,k+1)};ov.querySelector('#sw-ok').onclick=function(){fechar();aplicarTroca(S,di,ei,wi,nv)}}
 function __setNome(ex,n){if(ex.nome!==undefined)ex.nome=n;else if(ex.exercicio!==undefined)ex.exercicio=n;else ex.nome=n}
 async function __salvarPrograma(){try{if(wkId&&wkData)await sb.from('workouts').update({programa:wkData}).eq('id',wkId)}catch(e){}}
 function __histTroca(reg){try{if(wkData&&typeof wkData==='object'){wkData.historico_trocas=(wkData.historico_trocas||[]).concat([reg]).slice(-50)}}catch(e){}}
@@ -4277,7 +4280,7 @@ var oC=admCardHtml;admCardHtml=function(a){var h=oC(a);try{if(!admData.origemOk)
       var t = document.querySelector('#admin-main-tabs .tab[data-atab="pagamentos"]');
       if (t) t.firstChild.textContent = 'Pagamentos' + (nProb>0 ? ' (' + nProb + ')' : '');
     }catch(e){
-      pv.innerHTML = '<div class="card" style="color:#e55">Erro ao carregar: '+esc(e.message||e)+'</div>';
+      pv.innerHTML = '<div class="card" style="color:var(--err)">Erro ao carregar: '+esc(e.message||e)+'</div>';
     }
   }
   var _rt = renderAdminTabs, _sv = switchAdminView;
@@ -4312,7 +4315,7 @@ var oC=admCardHtml;admCardHtml=function(a){var h=oC(a);try{if(!admData.origemOk)
   var _la = loadAdmin;
   loadAdmin = async function(){ var r = await _la.apply(this, arguments); refreshN().then(function(){ try{ renderAdminTabs(); }catch(e){} }); return r; };
   var st = document.createElement('style');
-  st.textContent = '#pag-view .pg-card{padding:14px}#pag-view .pg-prob{border-left:4px solid #e5484d}#pag-view .pg-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#pag-view .pg-val{font-weight:700;font-size:18px}#pag-view .pg-nome{font-weight:600;font-size:16px}#pag-view .pg-sub{font-size:13px;color:var(--muted);margin-top:2px}#pag-view .pg-mot{font-size:14px;margin-top:6px;color:#e5484d}#pag-view .pg-badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:#2a2a2a;color:#fff}#pag-view .pg-recusa,#pag-view .pg-bloqueio_radar,#pag-view .pg-fraude,#pag-view .pg-disputa{background:#e5484d}#pag-view .pg-pago{background:#2e9e5b}#pag-view .pg-cancelamento{background:#b7791f}#pag-view .pg-chips{display:flex;gap:8px;flex-wrap:wrap}#pag-view .pg-chip{border:1px solid var(--border,#444);background:transparent;color:inherit;border-radius:99px;padding:7px 14px;font-size:14px;cursor:pointer}#pag-view .pg-chip.on{background:#fff;color:#000;font-weight:700}#pag-view .pg-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#pag-view .pg-btn{border:1px solid var(--border,#444);background:transparent;color:inherit;border-radius:10px;padding:9px 14px;font-size:14px;text-decoration:none;cursor:pointer}';
+  st.textContent = '#pag-view .pg-card{padding:14px}#pag-view .pg-prob{border-left:4px solid #e5484d}#pag-view .pg-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#pag-view .pg-val{font-weight:700;font-size:18px}#pag-view .pg-nome{font-weight:600;font-size:16px}#pag-view .pg-sub{font-size:13px;color:var(--muted);margin-top:2px}#pag-view .pg-mot{font-size:14px;margin-top:6px;color:var(--err)}#pag-view .pg-badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:#2a2a2a;color:#fff}#pag-view .pg-recusa,#pag-view .pg-bloqueio_radar,#pag-view .pg-fraude,#pag-view .pg-disputa{background:#e5484d}#pag-view .pg-pago{background:#2e9e5b}#pag-view .pg-cancelamento{background:#b7791f}#pag-view .pg-chips{display:flex;gap:8px;flex-wrap:wrap}#pag-view .pg-chip{border:1px solid var(--border,#444);background:transparent;color:inherit;border-radius:99px;padding:7px 14px;font-size:14px;cursor:pointer}#pag-view .pg-chip.on{background:#fff;color:#000;font-weight:700}#pag-view .pg-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#pag-view .pg-btn{border:1px solid var(--border,#444);background:transparent;color:inherit;border-radius:10px;padding:9px 14px;font-size:14px;text-decoration:none;cursor:pointer}';
   document.head.appendChild(st);
 })();
 </script>
@@ -4359,7 +4362,7 @@ loadAdmin=async function(){var r=await oL2.apply(this,arguments);try{await carre
   }
   async function carregarHist(id){
     var box=getBox();box.style.display='flex';
-    box.innerHTML='<div style="color:#777;font-size:13px">Carregando conversa...</div>';
+    box.innerHTML='<div style="color:var(--muted);font-size:13px">Carregando conversa...</div>';
     var a=await sb.from('reclamacoes').select('titulo,mensagem,created_at').eq('user_id',id);
     var b=await sb.from('mensagens_admin').select('mensagem,created_at').eq('user_id',id);
     if(window.msgTargetId!==id&&typeof msgTargetId!=='undefined'&&msgTargetId!==id)return;
@@ -4367,7 +4370,7 @@ loadAdmin=async function(){var r=await oL2.apply(this,arguments);try{await carre
     (a.data||[]).forEach(function(r){all.push({de:'aluno',t:r.created_at,m:(r.titulo?r.titulo+': ':'')+(r.mensagem||'')});});
     (b.data||[]).forEach(function(r){all.push({de:'admin',t:r.created_at,m:r.mensagem||''});});
     all.sort(function(x,y){return new Date(x.t)-new Date(y.t);});
-    if(!all.length){box.innerHTML='<div style="color:#777;font-size:13px">Nenhuma mensagem ainda com este aluno.</div>';return;}
+    if(!all.length){box.innerHTML='<div style="color:var(--muted);font-size:13px">Nenhuma mensagem ainda com este aluno.</div>';return;}
     box.innerHTML=all.map(function(r){
       var me=r.de==='admin';
       return '<div style="align-self:'+(me?'flex-end':'flex-start')+';max-width:85%;background:'+(me?'#1f5a2a':'#222')+';color:#fff;border-radius:10px;padding:7px 10px;font-size:15px;white-space:pre-wrap;word-break:break-word">'+esc(r.m)+'<div style="font-size:11px;opacity:.6;margin-top:3px;text-align:right">'+(me?'Voce':'Aluno')+' · '+fmt(r.t)+'</div></div>';
@@ -4404,7 +4407,7 @@ loadAdmin=async function(){var r=await oL2.apply(this,arguments);try{await carre
     }
     return o;
   }
-  function box(t){return '<div style="background:var(--card,#fff);border:1px solid var(--border,#ddd);border-radius:12px;padding:12px;min-width:0"><div style="font-size:12px;color:var(--muted,#777);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">'+t[0]+'</div><div style="font-size:20px;font-weight:800;color:var(--text,#111);word-break:break-word">'+t[1]+'</div>'+(t[2]?'<div style="font-size:12px;color:var(--muted,#777);margin-top:2px">'+t[2]+'</div>':'')+'</div>';}
+  function box(t){return '<div style="background:var(--card,#fff);border:1px solid var(--border,#ddd);border-radius:12px;padding:12px;min-width:0"><div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">'+t[0]+'</div><div style="font-size:20px;font-weight:800;color:var(--text,#111);word-break:break-word">'+t[1]+'</div>'+(t[2]?'<div style="font-size:12px;color:var(--muted);margin-top:2px">'+t[2]+'</div>':'')+'</div>';}
   window.abrirFicha=async function(id){
     var o=ov();o.style.display='flex';
     o.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#111);border-radius:14px;max-width:820px;width:100%;padding:18px"><div class="loading"><div class="spin"></div></div></div>';
@@ -4432,9 +4435,9 @@ loadAdmin=async function(){var r=await oL2.apply(this,arguments);try{await carre
     msgs.sort(function(a,b){return new Date(a.t)-new Date(b.t);});
     var plano=(p.plano_treino||'free').toUpperCase();
     var h='<div style="background:var(--dark,#f3f5f8);color:var(--text,#111);border-radius:14px;max-width:820px;width:100%;padding:18px;position:relative">'
-    +'<button onclick="document.getElementById(\'ficha-ov\').style.display=\'none\'" style="position:absolute;right:12px;top:10px;background:none;border:0;font-size:22px;color:var(--muted,#777);cursor:pointer">&times;</button>'
+    +'<button onclick="document.getElementById(\'ficha-ov\').style.display=\'none\'" style="position:absolute;right:12px;top:10px;background:none;border:0;font-size:22px;color:var(--muted);cursor:pointer">&times;</button>'
     +'<div style="font-size:22px;font-weight:900">'+esc(p.nome||'Sem nome')+' <span style="font-size:12px;font-weight:800;background:var(--g,#2e7d32);color:#fff;border-radius:20px;padding:3px 10px;vertical-align:middle">'+esc(plano)+'</span>'+(p.bloqueado?' <span style="font-size:12px;background:#b42318;color:#fff;border-radius:20px;padding:3px 10px">BLOQUEADO</span>':'')+'</div>'
-    +'<div style="color:var(--muted,#777);margin-bottom:12px">'+esc(p.email||'')+'</div>'
+    +'<div style="color:var(--muted);margin-bottom:12px">'+esc(p.email||'')+'</div>'
     +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px">'
     +box(['LTV (total pago)',brl(ltv),pagos.length+' pagamento(s)'])
     +box(['Assinatura',ass?esc(ass.status||'-'):'Sem assinatura',ass?(esc(ass.plano||'')+(ass.valor!=null?' · R$ '+Number(ass.valor).toFixed(2).replace('.',','):'')+(ass.proxima_cobranca?' · prox. '+dt(ass.proxima_cobranca):'')):''])
@@ -4443,12 +4446,12 @@ loadAdmin=async function(){var r=await oL2.apply(this,arguments);try{await carre
     +box(['Cadastro',dt(p.created_at),'ultimo acesso: '+dt(p.last_seen_at||p.last_seen,true)])
     +box(['Origem',esc(p.origem_canal||'-'),esc(p.utm_campaign||'')])
     +'</div>'
-    +'<div style="color:var(--muted,#777);font-size:14px;margin-bottom:12px">Objetivo: <b style="color:var(--text,#111)">'+esc(p.objetivo||'-')+'</b> · Nivel: <b style="color:var(--text,#111)">'+esc(p.nivel||'-')+'</b> · Dias/sem: <b style="color:var(--text,#111)">'+esc(p.dias_semana||'-')+'</b></div>'
+    +'<div style="color:var(--muted);font-size:14px;margin-bottom:12px">Objetivo: <b style="color:var(--text,#111)">'+esc(p.objetivo||'-')+'</b> · Nivel: <b style="color:var(--text,#111)">'+esc(p.nivel||'-')+'</b> · Dias/sem: <b style="color:var(--text,#111)">'+esc(p.dias_semana||'-')+'</b></div>'
     +'<div style="font-weight:800;margin:6px 0">Pagamentos</div>'
-    +(pags.length?'<div style="background:var(--card,#fff);border:1px solid var(--border,#ddd);border-radius:10px;overflow:hidden;margin-bottom:14px">'+pags.slice(0,12).map(function(x){return '<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border,#eee);font-size:14px"><span>'+dt(x.created_at)+' · '+esc(x.tipo)+' · '+esc(x.status)+'</span><b>'+brl(x.valor_centavos)+'</b></div>';}).join('')+'</div>':'<div style="color:var(--muted,#777);margin-bottom:14px;font-size:14px">Nenhum pagamento registrado.</div>')
+    +(pags.length?'<div style="background:var(--card,#fff);border:1px solid var(--border,#ddd);border-radius:10px;overflow:hidden;margin-bottom:14px">'+pags.slice(0,12).map(function(x){return '<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border,#eee);font-size:14px"><span>'+dt(x.created_at)+' · '+esc(x.tipo)+' · '+esc(x.status)+'</span><b>'+brl(x.valor_centavos)+'</b></div>';}).join('')+'</div>':'<div style="color:var(--muted);margin-bottom:14px;font-size:14px">Nenhum pagamento registrado.</div>')
     +'<div style="font-weight:800;margin:6px 0">Conversa</div>'
     +'<div style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;background:var(--card,#fff);border:1px solid var(--border,#ddd);border-radius:10px;padding:8px;margin-bottom:12px">'
-    +(msgs.length?msgs.slice(-30).map(function(m){var me=m.de==='t';return '<div style="align-self:'+(me?'flex-end':'flex-start')+';max-width:85%;background:'+(me?'#1f5a2a':'#e6eaf0')+';color:'+(me?'#fff':'#1b1f24')+';border-radius:10px;padding:7px 10px;font-size:14px;white-space:pre-wrap;word-break:break-word">'+esc(m.m)+'<div style="font-size:11px;opacity:.65;text-align:right;margin-top:2px">'+(me?'Voce':'Aluno')+' · '+dt(m.t,true)+'</div></div>';}).join(''):'<div style="color:var(--muted,#777);font-size:14px">Sem mensagens.</div>')
+    +(msgs.length?msgs.slice(-30).map(function(m){var me=m.de==='t';return '<div style="align-self:'+(me?'flex-end':'flex-start')+';max-width:85%;background:'+(me?'#1f5a2a':'#e6eaf0')+';color:'+(me?'#fff':'#1b1f24')+';border-radius:10px;padding:7px 10px;font-size:14px;white-space:pre-wrap;word-break:break-word">'+esc(m.m)+'<div style="font-size:11px;opacity:.65;text-align:right;margin-top:2px">'+(me?'Voce':'Aluno')+' · '+dt(m.t,true)+'</div></div>';}).join(''):'<div style="color:var(--muted);font-size:14px">Sem mensagens.</div>')
     +'</div>'
     +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-p" style="flex:1;min-width:140px" onclick="document.getElementById(\'ficha-ov\').style.display=\'none\';openMsgModal(\''+esc(id)+'\',decodeURIComponent(\''+encodeURIComponent(p.nome||'Aluno')+'\'))">Responder</button>'
     +'<button class="btn btn-s" style="flex:1;min-width:140px" onclick="document.getElementById(\'ficha-ov\').style.display=\'none\';verTreinoAluno(\''+esc(id)+'\')">Ver treino</button></div>'
@@ -4459,7 +4462,7 @@ loadAdmin=async function(){var r=await oL2.apply(this,arguments);try{await carre
 </script>
 <style id="al-list-css">
 .al-viewtog{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
-.al-viewtog button{background:var(--card,#181818);color:var(--muted,#777);border:1px solid var(--border,#252525);border-radius:8px;padding:8px 12px;font-size:14px;font-weight:700;cursor:pointer}
+.al-viewtog button{background:var(--card,#181818);color:var(--muted);border:1px solid var(--border,#252525);border-radius:8px;padding:8px 12px;font-size:14px;font-weight:700;cursor:pointer}
 .al-viewtog button.on{background:var(--g,#4CAF50);color:#fff;border-color:var(--g,#4CAF50)}
 #adm-grid.al-list-mode{display:flex!important;flex-direction:column;gap:6px}
 #adm-grid.al-list-mode .al-card{display:grid!important;grid-template-columns:minmax(260px,2fr) auto auto auto;align-items:center;gap:12px;padding:8px 14px!important}#adm-grid.al-list-mode .al-badges{flex-wrap:nowrap!important;white-space:nowrap}#adm-grid.al-list-mode .al-info{white-space:nowrap}
@@ -4516,13 +4519,13 @@ loadAdmin=async function(){var r=await oL2.apply(this,arguments);try{await carre
       o=document.createElement('div');o.id='viptour-ov';
       o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:100001;display:none;align-items:center;justify-content:center;padding:16px';
       o.innerHTML='<div style="background:var(--card,#181818);color:var(--text,#f0f0f0);border:1px solid var(--border,#252525);border-radius:16px;max-width:480px;width:100%;max-height:92vh;overflow:auto;padding:20px;position:relative">'
-       +'<div id="vt-prog" style="font-size:12px;color:var(--muted,#777);letter-spacing:1px;margin-bottom:10px"></div>'
+       +'<div id="vt-prog" style="font-size:12px;color:var(--muted);letter-spacing:1px;margin-bottom:10px"></div>'
        +'<div id="vt-ic" style="font-size:34px;line-height:1;margin-bottom:8px"></div>'
        +'<div id="vt-t" style="font-size:21px;font-weight:900;margin-bottom:10px"></div>'
        +'<div id="vt-d" style="font-size:16px;line-height:1.5;color:var(--text,#f0f0f0)"></div>'
        +'<div id="vt-dots" style="display:flex;gap:5px;justify-content:center;margin:16px 0 12px"></div>'
        +'<div style="display:flex;gap:8px"><button id="vt-back" class="btn btn-s" style="flex:1">Voltar</button><button id="vt-next" class="btn btn-p" style="flex:2">Próximo</button></div>'
-       +'<div style="text-align:center;margin-top:10px"><a href="javascript:void(0)" id="vt-skip" style="color:var(--muted,#777);font-size:13px">Pular tutorial</a></div></div>';
+       +'<div style="text-align:center;margin-top:10px"><a href="javascript:void(0)" id="vt-skip" style="color:var(--muted);font-size:13px">Pular tutorial</a></div></div>';
       document.body.appendChild(o);
       o.querySelector('#vt-back').onclick=function(){go(cur-1);};
       o.querySelector('#vt-next').onclick=function(){if(cur>=steps.length-1)fechar();else go(cur+1);};
