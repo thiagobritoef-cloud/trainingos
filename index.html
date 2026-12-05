@@ -571,6 +571,9 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
       </div>
       <div id="gami-empty" style="display:none;margin-top:12px;font-size:15px;color:var(--muted);line-height:1.5">Você ainda não registrou nenhum treino. No fim de cada treino, toque em <b>Registrar Treino</b>: os dias treinados aparecem aqui e o histórico de cargas vai para <b>Minha Evolução</b>.<button class="btn btn-p" style="margin-top:12px" onclick="irTreinoPersonalizado()">Ir para o meu treino</button></div>
     </div>
+    <div id="res-panel"></div>
+    <div style="display:none">
+    </div>
   </div>
 </div>
 
@@ -660,7 +663,7 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
       </div>
       <div id="gen-loading" style="display:none" class="loading">
         <div class="spin"></div>
-        <div>Gerando treino com IA...<br><small style="color:#555">Pode levar até 2 minutos. Não feche o app.</small></div>
+        <div id="gen-steps" style="text-align:left;max-width:320px;margin:0 auto">Gerando treino...</div>
       </div>
       <div id="gen-err" style="display:none"></div>
       <div id="quota-info" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:16px;color:var(--muted);display:none;justify-content:space-between"></div>
@@ -785,7 +788,7 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
 <div class="ctitle">Confirmar antes de gerar</div>
 <div id="ctreino-body" style="font-size:16px;line-height:1.5"></div>
 <div style="display:flex;gap:10px;margin-top:16px">
-<button class="btn btn-p" onclick="confirmTreinoAnswer(true)" style="flex:1">Sim, continua</button>
+<button class="btn btn-p" id="ctreino-yes" onclick="confirmTreinoAnswer(true)" style="flex:1">Sim, continua</button>
 <button class="btn btn-s" onclick="confirmTreinoAnswer(false)" style="flex:1">Não, preciso atualizar</button>
 </div>
 </div>
@@ -1159,6 +1162,7 @@ function tobiBolha(role,txt,link){var box=document.getElementById('tobi-msgs');i
 async function tobiInit(){var vip=!!(profile&&(profile.is_admin||profile.plano_treino==='vip'||profile.plano_treino==='fit'));var c=document.getElementById('tobi-card'),f=document.getElementById('tobi-free');if(c)c.style.display=vip?'block':'none';if(f)f.style.display=vip?'none':'block';if(!vip||!c||c.getAttribute('data-ok')==='1')return;c.setAttribute('data-ok','1');try{var r=await sb.functions.invoke('suporte-ia',{body:{action:'historico'}});var m=(r.data&&r.data.mensagens)||[];document.getElementById('tobi-msgs').innerHTML='';if(!m.length){tobiBolha('assistant','Oi, '+String((profile&&profile.nome)||'').split(' ')[0]+'! Eu sou a Tobi, assistente com IA do To Be Fitness. Posso tirar dúvidas de treino, montar um treino novo para você e ajudar com sua assinatura. Como posso ajudar?')}else{m.forEach(function(x){tobiBolha(x.role,x.content)})}}catch(e){}}
 async function tobiEnviar(){if(__tobiBusy)return;var inp=document.getElementById('tobi-in');var txt=(inp.value||'').trim();if(!txt)return;__tobiBusy=true;inp.value='';tobiBolha('user',txt);var ty=document.getElementById('tobi-typing'),bt=document.getElementById('tobi-send');ty.style.display='block';bt.disabled=true;try{var r=await sb.functions.invoke('suporte-ia',{body:{message:txt}});var d=r.data||{};if(r.error||!d.ok){tobiBolha('assistant',d.error||'Não consegui responder agora. Tente de novo em instantes.')}else{tobiBolha('assistant',d.reply,d.link);if(d.treino_gerado){try{showToast('Treino novo pronto no app','');loadWorkouts()}catch(e){}}}}catch(e){tobiBolha('assistant','Não consegui responder agora. Tente de novo em instantes.')}finally{ty.style.display='none';bt.disabled=false;__tobiBusy=false}}
 function show(id) {
+  try { if (typeof esconderDesfazer === 'function' && document.getElementById('undo-bar')) esconderDesfazer(); } catch (e) {}
   var screens = document.querySelectorAll('.screen');
   for (var i = 0; i < screens.length; i++) screens[i].classList.remove('active');
   document.getElementById('screen-' + id).classList.add('active'); if(id==='suporte'){try{tobiInit()}catch(e){}}
@@ -1712,16 +1716,18 @@ function podeVip() {
   return window.__legado === true;
 }
 function vipModal(tit, txt) {
+  if (typeof podeVip === 'function' && podeVip()) return;
   var ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px';
-  ov.innerHTML = '<div style="background:#181818;border:1px solid var(--g);border-radius:14px;max-width:420px;width:100%;padding:20px;color:#f0f0f0;font-size:15px;line-height:1.5;text-align:center"><div style="font-size:12px;font-weight:800;letter-spacing:1px;color:var(--g);margin-bottom:6px">RECURSO VIP</div><div style="font-size:18px;font-weight:800;margin-bottom:8px">' + tit + '</div><div style="color:#cfcfcf;margin-bottom:16px">' + txt + '</div><button class="btn btn-p" id="vm-yes">Assinar VIP - R$ 29,90/mês</button><button class="btn" id="vm-no" style="margin-top:8px">Agora não</button><div style="font-size:12px;color:var(--muted);margin-top:10px">7 dias para desistir, com reembolso.</div></div>';
+  ov.innerHTML = '<div style="background:#181818;border:1px solid var(--g);border-radius:14px;max-width:420px;width:100%;padding:20px;color:#f0f0f0;font-size:15px;line-height:1.5;text-align:center"><div style="font-size:12px;font-weight:800;letter-spacing:1px;color:var(--g);margin-bottom:6px">RECURSO VIP</div><div style="font-size:18px;font-weight:800;margin-bottom:8px">' + tit + '</div><div style="color:#cfcfcf;margin-bottom:12px">' + txt + '</div><div style="text-align:left;font-size:13px;color:#cfcfcf;background:#111;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:14px;line-height:1.6"><b style="color:#f0f0f0">Free</b>: 1 treino por mês, histórico dos últimos 3 registros.<br><b style="color:var(--g)">VIP</b>: até 10 treinos e 30 ajustes por mês, carga sugerida, troca de exercício, Tobi e histórico completo.</div><div class="msg" id="vm-msg"></div><button class="btn btn-p" id="vm-yes">Assinar VIP - R$ 29,90/mês</button><button class="btn" id="vm-no" style="margin-top:8px">Agora não</button><div style="font-size:12px;color:var(--muted);margin-top:10px">7 dias para desistir, com reembolso.</div></div>';
   document.body.appendChild(ov);
   ov.querySelector('#vm-no').onclick = function () { ov.remove(); };
   ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
-  ov.querySelector('#vm-yes').onclick = function () { ov.remove(); assinarPlano('vip'); };
+  ov.querySelector('#vm-yes').onclick = async function () { var b = this; b.disabled = true; b.textContent = 'Abrindo pagamento...'; var ok = await assinarPlano('vip', 'vm-msg'); if (!ok) { b.disabled = false; b.textContent = 'Tentar de novo'; } };
 }
 function bannerVip(txt) {
-  return '<div style="margin:12px 0;padding:14px;border:1px solid var(--g);border-radius:12px;text-align:center;font-size:14px"><div style="font-weight:800;margin-bottom:6px">Recurso VIP</div><div style="color:var(--muted);margin-bottom:10px">' + txt + '</div><button class="btn btn-p" onclick="assinarPlano(\'vip\')">Assinar VIP - R$ ' + (bnOn() ? '19,99' : '29,90') + '/mês</button></div>';
+  if (podeVip()) return '';
+  return '<div style="margin:12px 0;padding:14px;border:1px solid var(--g);border-radius:12px;text-align:center;font-size:14px"><div style="font-weight:800;margin-bottom:6px">Recurso VIP</div><div style="color:var(--muted);margin-bottom:10px">' + txt + '</div><div style="font-size:12px;color:#cfcfcf;margin-bottom:10px">No VIP: até 10 treinos e 30 ajustes por mês, carga sugerida, troca de exercício, Tobi e histórico completo.</div><button class="btn btn-p" onclick="vipModal(\'Liberar no VIP\', ' + JSON.stringify(String(txt).replace(/<[^>]+>/g, '')).replace(/"/g, '&quot;') + ')">Assinar VIP - R$ 29,90/mês</button><div style="font-size:12px;color:var(--muted);margin-top:6px">7 dias para desistir, com reembolso.</div></div>';
 }
 function aplicarGateSuporte() {
   var c = document.getElementById('rc-card');
@@ -1817,6 +1823,7 @@ function ditarVoz(id, btn) {
 function irResultados() {
 refreshGamificacao();
 show('resultados');
+renderPainelResultados();
 }
 function irEvolucao() {
 initProgDate();
@@ -1839,7 +1846,8 @@ async function updateQuotaInfo() {
     var el = document.getElementById('quota-info');
     if (!el) return;
     el.style.display = 'flex';
-    el.innerHTML = '<span>Treinos gerados: ' + wCount + '/' + L.t + ' (' + L.tp + ' dias)</span><span>Ajustes: ' + (L.a > 0 ? aCount + '/' + L.a + ' (' + L.ap + ' dias)' : 'só no VIP') + '</span>';
+    el.innerHTML = '<span>Treinos gerados: ' + wCount + '/' + L.t + ' (' + L.tp + ' dias)</span><span>Ajustes: ' + (L.a > 0 ? aCount + '/' + L.a + ' (' + L.ap + ' dias)' : 'só no VIP') + '</span>' + (!podeVip() && wCount >= L.t ? '<a href="#" style="flex-basis:100%;margin-top:6px;color:var(--g);font-weight:700" onclick="vipModal(\'Quer outro treino antes de 30 dias?\', \'Você já usou o treino do mês no Free. No VIP você gera até 10 treinos por mês e ajusta o treino quando a sua rotina muda.\');return false">Liberar mais treinos no VIP &#8594;</a>' : '');
+    if (!podeVip() && wCount >= L.t) el.style.flexWrap = 'wrap';
   } catch (e) {}
 }
 
@@ -1934,6 +1942,7 @@ function showConfirmTreinoStep() {
     var mat = (p.materiais || '').trim() || 'nenhum equipamento informado';
     body.innerHTML = podeVipPago() ? ('Seus materiais, aparelhos e equipamentos cadastrados: <b>' + _escHtml(mat) + '</b>.<br><br>Continuam os mesmos?') : 'No plano Free o treino usa uma academia completa. No VIP ele respeita o seu material.<br><br>Gerar o treino?';
   }
+  var cy = document.getElementById('ctreino-yes'); if (cy) cy.textContent = ctreinoStep === 0 ? 'Sim, continua (1 de 2)' : 'Sim, gerar meu treino';
   document.getElementById('confirm-treino-overlay').classList.add('show');
 }
 
@@ -1954,14 +1963,30 @@ function confirmTreinoAnswer(yes) {
     showConfirmTreinoStep();
   } else {
     document.getElementById('confirm-treino-overlay').classList.remove('show');
+    if (window.__gerando) return;
     generateWorkoutRun(false);
   }
 }
 
+var __genT = null, __genIni = 0;
+var GEN_ETAPAS = [[0, 'Lendo seu perfil, objetivo e restrições'], [5, 'Escolhendo a sua fase no método (1 a 36)'], [12, 'Montando a divisão da semana'], [22, 'Escolhendo exercícios da base de 225'], [45, 'Definindo séries, repetições, métodos e intervalos'], [70, 'Conferindo repetições e salvando o treino']];
+function genProgresso(extra) {
+  var el = document.getElementById('gen-steps'); if (!el) return;
+  var t = Math.floor((Date.now() - __genIni) / 1000);
+  var mm = Math.floor(t / 60), ss = t % 60;
+  var at = 0; GEN_ETAPAS.forEach(function (e, i) { if (t >= e[0]) at = i; });
+  el.innerHTML = '<div style="font-weight:800;margin-bottom:8px">Gerando seu treino · ' + mm + ':' + (ss < 10 ? '0' : '') + ss + '</div>' + GEN_ETAPAS.map(function (e, i) { var ic = i < at ? '&#10003;' : (i === at ? '&#9679;' : '&#9675;'); var cor = i < at ? 'var(--g)' : (i === at ? '#f0f0f0' : '#666'); return '<div style="font-size:14px;color:' + cor + ';margin:4px 0">' + ic + ' ' + e[1] + '</div>'; }).join('') + '<div style="font-size:12px;color:var(--muted);margin-top:10px">' + (extra || 'Leva de 1 a 2 minutos. Pode sair desta tela: avisamos por notificação quando ficar pronto.') + '</div>';
+}
+function genInicio() { window.__gerando = true; __genIni = Date.now(); clearInterval(__genT); genProgresso(); __genT = setInterval(function () { var t = (Date.now() - __genIni) / 1000; genProgresso(t > 120 ? 'Está demorando mais que o normal. O treino continua sendo montado; você recebe uma notificação quando ficar pronto.' : ''); }, 1000); }
+function genFim() { window.__gerando = false; clearInterval(__genT); }
 async function generateWorkoutRun(isAuto) {
   try { if (profile) show('workout'); } catch (e) {}
   if (!profile) { if (!isAuto) { alert('Configure seu perfil primeiro.'); goProfile(); } return; }
-
+  if (window.__gerando) return;
+  genInicio();
+  try { return await __generateWorkoutRun(isAuto); } finally { genFim(); }
+}
+async function __generateWorkoutRun(isAuto) {
   document.getElementById('gen-wrap').style.display = 'none';
   document.getElementById('gen-loading').style.display = 'block';
   showMsg('gen-err', '');
@@ -1974,7 +1999,8 @@ async function generateWorkoutRun(isAuto) {
     var countRes = await sb.from('workouts').select('id', { count: 'exact', head: true }).eq('user_id', user.id);
     seqAtual = (countRes.count || 0) + 1;
 
-    var res = await sb.functions.invoke('generate-workout', {
+    var __genTO = false;
+    var res = await Promise.race([sb.functions.invoke('generate-workout', {
       body: {
         profile: {
           nome: p.nome,
@@ -1993,7 +2019,8 @@ async function generateWorkoutRun(isAuto) {
         },
         sequencia_atual: seqAtual
       }
-    });
+    }), new Promise(function (resolve) { setTimeout(function () { __genTO = true; resolve(null); }, 150000); })]);
+    if (__genTO) throw new Error('Failed to fetch (tempo esgotado)');
 
     if (res.error) throw new Error(res.error.message || 'Erro na funcao');
 
@@ -2006,9 +2033,11 @@ async function generateWorkoutRun(isAuto) {
       }
     }
     if (workout && workout.ok === false) {
-      if (isAuto && workout.limite) {
+      if (workout.limite) {
         document.getElementById('gen-loading').style.display = 'none';
         document.getElementById('gen-wrap').style.display = 'block';
+        if (!isAuto && !podeVip()) vipModal('Você já gerou o treino deste mês', 'No Free sai 1 treino novo a cada 30 dias. No VIP você gera até 10 treinos e faz até 30 ajustes por mês, com carga sugerida e troca de exercício em um toque.');
+        else if (!isAuto) showMsg('gen-err', workout.error || 'Limite do plano atingido.');
         return;
       }
       throw new Error(workout.error || 'Erro ao gerar treino');
@@ -2029,7 +2058,6 @@ async function generateWorkoutRun(isAuto) {
       wkCreatedAt = new Date().toISOString();
       resetWorkoutDetailPosition();
       renderWorkout(workout);
-      sb.functions.invoke('send-push', { body: { target: 'user', user_id: user.id, title: 'Treino novo pronto', body: 'Seu treino novo j\u00e1 est\u00e1 pronto e dispon\u00edvel no seu aplicativo.' } }).catch(function(){});
       showToast(pickRandom(MOTIV_GERADO), '&#127881;');
     }
     updateQuotaInfo();
@@ -2038,6 +2066,7 @@ async function generateWorkoutRun(isAuto) {
   } catch(e) {
     if (!isAuto && /Failed to send|Failed to fetch|NetworkError|Load failed/i.test(String(e && e.message))) {
       var okGen = false;
+      try { genProgresso('A conexão caiu ou demorou, mas o treino continua sendo montado no servidor. Estamos conferindo...'); } catch (e3) {}
       for (var tg = 0; tg < 24 && !okGen; tg++) {
         await new Promise(function(r) { setTimeout(r, 5000); });
         try { var c2 = await sb.from('workouts').select('id', { count: 'exact', head: true }).eq('user_id', user.id); if ((c2.count || 0) >= seqAtual) okGen = true; } catch (e2) {}
@@ -2357,6 +2386,29 @@ async function registrarTreinoCompleto() {
   }
 }
 
+
+// === MEUS RESULTADOS: painel de progresso ===
+var __resPer = 8, __resEx = null;
+function __seg(d){var x=new Date(d+'T12:00:00');var w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return ymdLocal(x)}
+function __fmtD(d){return d.slice(8,10)+'/'+d.slice(5,7)}
+function __card(tit,sub,html){return '<div class="card" style="margin-top:14px"><div class="ctitle">'+tit+'</div>'+(sub?'<div style="font-size:13px;color:var(--muted);margin:-4px 0 10px">'+sub+'</div>':'')+html+'</div>'}
+function __lineSvg(pts,unid){if(pts.length<2)return '<div style="font-size:14px;color:var(--muted)">Registre pelo menos 2 treinos com este exercício para ver a curva.</div>';var W=320,H=140,pl=34,pr=8,pt=10,pb=22;var ys=pts.map(function(p){return p.y});var mn=Math.min.apply(null,ys),mx=Math.max.apply(null,ys);if(mn===mx){mn-=1;mx+=1}var X=function(i){return pl+(W-pl-pr)*i/(pts.length-1)},Y=function(v){return pt+(H-pt-pb)*(1-(v-mn)/(mx-mn))};var d=pts.map(function(p,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(p.y).toFixed(1)}).join(' ');var dots=pts.map(function(p,i){return '<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(p.y).toFixed(1)+'" r="3" fill="var(--g)"/>'}).join('');var lab='<text x="2" y="'+(Y(mx)+4)+'" font-size="10" fill="#888">'+fmtKg(mx)+'</text><text x="2" y="'+(Y(mn)+4)+'" font-size="10" fill="#888">'+fmtKg(mn)+'</text><text x="'+pl+'" y="'+(H-6)+'" font-size="10" fill="#888">'+__fmtD(pts[0].x)+'</text><text x="'+(W-pr)+'" y="'+(H-6)+'" font-size="10" fill="#888" text-anchor="end">'+__fmtD(pts[pts.length-1].x)+'</text>';return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" role="img" aria-label="Evolução em '+unid+'"><line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+(H-pb)+'" y2="'+(H-pb)+'" stroke="#333"/>'+lab+'<path d="'+d+'" fill="none" stroke="var(--g)" stroke-width="2.5"/>'+dots+'</svg>'}
+function __bar(lbl,v,max,txt){var pc=max>0?Math.min(100,Math.round(v/max*100)):0;return '<div style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px"><div style="width:92px;color:#cfcfcf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+lbl+'</div><div style="flex:1;background:#111;border:1px solid var(--border);border-radius:6px;height:14px;overflow:hidden"><div style="width:'+pc+'%;height:100%;background:var(--g)"></div></div><div style="width:62px;text-align:right;color:var(--muted);font-size:13px">'+txt+'</div></div>'}
+function resPeriodo(n){__resPer=n;renderPainelResultados()}
+function resExercicio(sel){__resEx=sel.value;renderPainelResultados()}
+async function renderPainelResultados(){var el=document.getElementById('res-panel');if(!el||!user)return;el.innerHTML='<div class="loading" style="padding:20px 0"><div class="spin"></div></div>';try{var vip=podeVip();var lr=await sb.from('logs_execucao').select('exercicio_nome,peso,reps,rpe,data,semana,workout_id').eq('user_id',user.id).order('data',{ascending:true}).limit(5000);var logs=(lr.data||[]).filter(function(x){return x.data});if(!logs.length){el.innerHTML='';return}
+if(!__exCat){try{var rc=await sb.from('exercicios').select('exercicio,grupo_muscular,subgrupo,equipamento,nivel,padrao_movimento,variacoes,contraindicacoes,video_url');if(!rc.error&&rc.data)__exCat=rc.data}catch(e){}}var grupoDe={};(__exCat||[]).forEach(function(c){grupoDe[__low(c.exercicio)]=c.grupo_muscular||'Outros'});
+var hoje=new Date();var semanas=[];var s0=__seg(ymdLocal(hoje));for(var i=__resPer-1;i>=0;i--){var d=new Date(s0+'T12:00:00');d.setDate(d.getDate()-7*i);semanas.push(ymdLocal(d))}var ini=semanas[0];var noPer=logs.filter(function(x){return x.data>=ini});
+var dias={};logs.forEach(function(x){dias[x.data]=1});
+var chips='<div style="display:flex;gap:6px;margin-top:14px">'+[4,8,12].map(function(n){return '<button class="btn '+(n===__resPer?'btn-p':'btn-s')+'" style="width:auto;margin:0;padding:6px 12px;font-size:13px" onclick="resPeriodo('+n+')">'+n+' semanas</button>'}).join('')+'</div>';
+var cel='';semanas.forEach(function(sw,wi){for(var k=0;k<7;k++){var d=new Date(sw+'T12:00:00');d.setDate(d.getDate()+k);var ds=ymdLocal(d);var fut=d>hoje;var on=!!dias[ds];cel+='<rect x="'+(k*16)+'" y="'+(wi*16)+'" width="13" height="13" rx="3" fill="'+(on?'var(--g)':(fut?'transparent':'#1d1d1d'))+'" stroke="'+(fut?'#222':'none')+'"><title>'+__fmtD(ds)+(on?' - treinou':'')+'</title></rect>'}});var cal='<div style="display:flex;gap:10px;align-items:flex-start"><svg viewBox="0 0 112 '+(semanas.length*16)+'" style="width:150px;height:auto">'+cel+'</svg><div style="font-size:13px;color:var(--muted);line-height:1.6">Seg a dom, uma linha por semana.<br>Verde = dia com treino registrado.<br><b style="color:#f0f0f0">'+Object.keys(dias).filter(function(d){return d>=ini}).length+' dias</b> no período.</div></div>';
+var plan=Math.max(1,parseInt((profile&&profile.dias_semana)||3,10));var fx='';semanas.forEach(function(sw){var fim=new Date(sw+'T12:00:00');fim.setDate(fim.getDate()+6);var fe=ymdLocal(fim);var n=Object.keys(dias).filter(function(d){return d>=sw&&d<=fe}).length;fx+=__bar(__fmtD(sw),n,plan,n+' de '+plan)});
+var html=chips+__card('Calendário de consistência','',cal)+__card('Treinos feitos x planejados','Meta: '+plan+' treinos por semana (do seu perfil)',fx);
+if(!vip){var u3=logs.slice(-3).reverse().map(function(x){return '<div style="display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px solid var(--border)"><span>'+escChat(x.exercicio_nome)+'</span><span style="color:var(--muted)">'+(x.peso!=null?fmtKg(x.peso)+' kg':'')+(x.reps!=null?' x '+x.reps:'')+' · '+__fmtD(x.data)+'</span></div>'}).join('');html+=__card('Seus últimos 3 registros','No Free o histórico guarda os últimos 3 registros.',u3)+bannerVip('Volume por grupo muscular, evolução de carga com recorde pessoal e gráfico de peso ficam no VIP, com todo o seu histórico.');el.innerHTML=html;return}
+var vol={},nSem=semanas.length;noPer.forEach(function(x){var g=grupoDe[__low(x.exercicio_nome)]||'Outros';vol[g]=(vol[g]||0)+1});var gs=Object.keys(vol).sort(function(a,b){return vol[b]-vol[a]});var mxv=0;gs.forEach(function(g){mxv=Math.max(mxv,vol[g]/nSem)});var vh=gs.length?gs.map(function(g){var m=Math.round(vol[g]/nSem*10)/10;return __bar(escChat(g),m,Math.max(mxv,10),String(m).replace('.',',')+'/sem')}).join(''):'<div style="font-size:14px;color:var(--muted)">Sem registros no período.</div>';html+=__card('Volume por grupo muscular','Séries registradas por semana, em média. Referência para hipertrofia: 10 a 20 por músculo.',vh);
+var cont={};logs.forEach(function(x){if(x.peso>0)cont[x.exercicio_nome]=(cont[x.exercicio_nome]||0)+1});var exs=Object.keys(cont).sort(function(a,b){return cont[b]-cont[a]});if(exs.length){if(!__resEx||!cont[__resEx])__resEx=exs[0];var porDia={};logs.forEach(function(x){if(x.exercicio_nome===__resEx&&x.peso>0&&x.data>=ini){porDia[x.data]=Math.max(porDia[x.data]||0,Number(x.peso))}});var pts=Object.keys(porDia).sort().map(function(d){return{x:d,y:porDia[d]}});var pr=null;logs.forEach(function(x){if(x.exercicio_nome===__resEx&&x.peso>0&&(!pr||Number(x.peso)>Number(pr.peso)||(Number(x.peso)===Number(pr.peso)&&(x.reps||0)>(pr.reps||0))))pr=x});var sel='<select onchange="resExercicio(this)" style="width:100%;margin-bottom:10px">'+exs.map(function(e){return '<option'+(e===__resEx?' selected':'')+' value="'+escChat(e)+'">'+escChat(e)+'</option>'}).join('')+'</select>';var prTxt=pr?'<div style="margin-top:8px;font-size:14px">&#127942; Recorde pessoal: <b>'+fmtKg(pr.peso)+' kg'+(pr.reps?' x '+pr.reps:'')+'</b> em '+__fmtD(pr.data)+'</div>':'';html+=__card('Evolução de carga','Maior carga registrada por dia, no período',sel+__lineSvg(pts,'kg')+prTxt)}
+try{var mr=await sb.from('progresso_medidas').select('data,peso').eq('user_id',user.id).order('data',{ascending:true});var mp=(mr.data||[]).filter(function(x){return x.peso>0}).map(function(x){return{x:String(x.data).slice(0,10),y:Number(x.peso)}});html+=__card('Peso corporal','Registre em Minha Evolução',mp.length?__lineSvg(mp,'kg'):'<div style="font-size:14px;color:var(--muted)">Nenhum peso registrado ainda.</div>')}catch(e){}
+el.innerHTML=html}catch(e){el.innerHTML='<div class="card" style="margin-top:14px;font-size:14px;color:var(--muted)">Não foi possível carregar seu progresso agora. Toque em recarregar (&#8635;) e tente de novo.</div>'}}
 // === GAMIFICACAO LEVE ===
 document.addEventListener('input', function(e) { var t = e.target; if (t && t.classList && (t.classList.contains('ex-load') || t.classList.contains('ex-mini'))) t.dataset.touched = '1'; });
 function ymdLocal(dt) { var m = dt.getMonth() + 1, da = dt.getDate(); return dt.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (da < 10 ? '0' : '') + da; }
@@ -2523,10 +2575,14 @@ function confirmarTermosPlano() {
     yes.onclick = function () { ov.remove(); registrarAceiteTermos(); resolve(true); };
   });
 }
-async function assinarPlano(planoId) {
-  if (!(await confirmarTermosPlano())) return;
-  if (!user) return;
-  showMsg('plano-msg', 'Gerando link de pagamento...', 'ok');
+async function assinarPlano(planoId, msgId) {
+  if (typeof podeVipPago === 'function' && podeVipPago() && planoId === 'vip') { showToast('Você já tem acesso VIP', '&#9989;'); return true; }
+  if (!(await confirmarTermosPlano())) return false;
+  if (!user) return false;
+  var __mid = msgId || 'plano-msg';
+  var __vis = function (id) { var e = document.getElementById(id); return !!(e && e.offsetParent); };
+  if (!__vis(__mid)) __mid = __vis('plano-msg') ? 'plano-msg' : null;
+  if (__mid) showMsg(__mid, 'Gerando link de pagamento...', 'ok');
   try {
     var res = await sb.functions.invoke('stripe-checkout', { body: { plano: planoId, user_id: user.id, email: user.email } });
     if (res.error) throw new Error(res.error.message || 'Erro ao gerar cobranca');
@@ -2534,10 +2590,13 @@ async function assinarPlano(planoId) {
     if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) {} }
     if (!data || !data.ok) throw new Error((data && data.error) || 'Nao foi possivel gerar o link de pagamento');
     if (!data.url) throw new Error('Link de pagamento nao retornado');
-    showMsg('plano-msg', '', 'ok');
+    if (__mid) showMsg(__mid, '', 'ok');
     location.href = data.url;
+    return true;
   } catch (e) {
-    showMsg('plano-msg', e.message || 'Erro ao iniciar pagamento', 'err');
+    var __em = 'Não conseguimos abrir o pagamento agora (' + (e.message || 'erro') + '). Você continua no app; tente de novo em instantes.';
+    if (__mid) showMsg(__mid, __em, 'err'); else showToast(__em, '&#9888;&#65039;');
+    return false;
   }
 }
 
@@ -3907,7 +3966,18 @@ if ('serviceWorker' in navigator) {
 }
 
 var __exCat=null,__swapUndo=null;
-async function trocarExercicio(wi,di,ei,btn){if(!podeVipPago()){vipModal('Trocar exercício é do VIP','No VIP você troca qualquer exercício por um equivalente com um toque, o app sugere a carga de cada treino e a Tobi tira suas dúvidas na hora.');return}var S=window.__rdS;if(!S||!S[di]||!S[di].exercicios||!S[di].exercicios[ei])return;if(btn)btn.disabled=true;try{if(!__exCat){var rc=await sb.from('exercicios').select('exercicio,grupo_muscular,subgrupo,equipamento,nivel,padrao_movimento,variacoes,contraindicacoes,video_url');if(rc.error||!rc.data)throw new Error('cat');__exCat=rc.data}var ex=S[di].exercicios[ei];var nome=String(ex.nome||ex.exercicio||ex.name||'').trim();var low=function(s){return String(s||'').toLowerCase()};var cur=__exCat.find(function(c){return low(c.exercicio)===low(nome)});if(!cur){showToast('Sem equivalente para este exercicio','');return}var p=(typeof profile!=='undefined'&&profile)?profile:{};var mat=low(p.materiais),rest=low(p.restricoes);var used={};S.forEach(function(s){(s.exercicios||[]).forEach(function(e){used[low(e.nome||e.exercicio||e.name)]=1})});var semEq=/sem equip|peso do corpo|nenhum|casa|calistenia/.test(mat)&&mat.length<80;var cands=__exCat.filter(function(c){if(low(c.exercicio)===low(nome)||used[low(c.exercicio)])return false;if(c.grupo_muscular!==cur.grupo_muscular)return false;if(rest&&c.contraindicacoes){var cs=low(c.contraindicacoes).split(/[,;|]/);for(var i=0;i<cs.length;i++){var t=cs[i].trim();if(t.length>3&&rest.indexOf(t)>-1)return false}}if(mat&&c.equipamento){var eq=low(c.equipamento);if(semEq&&!/(peso|corpo|nenhum|sem)/.test(eq))return false}return true});cands.forEach(function(c){var s=0;if(cur.padrao_movimento&&c.padrao_movimento===cur.padrao_movimento)s+=4;if(cur.subgrupo&&c.subgrupo===cur.subgrupo)s+=3;if(cur.nivel&&c.nivel===cur.nivel)s+=1;if(low(cur.variacoes).indexOf(low(c.exercicio))>-1)s+=5;c.__s=s+Math.random()});cands.sort(function(a,b){return b.__s-a.__s});var top=cands.filter(function(c){return c.__s>=cands[0].__s-1}).slice(0,3);var nv=top[Math.floor(Math.random()*top.length)];if(!nv){showToast('Sem equivalente disponivel','');return}__swapUndo={di:di,ei:ei,old:JSON.parse(JSON.stringify(ex)),wi:wi};if(ex.nome!==undefined)ex.nome=nv.exercicio;else if(ex.exercicio!==undefined)ex.exercicio=nv.exercicio;else ex.nome=nv.exercicio;ex.video_url=nv.video_url||'';if(ex.video)ex.video=nv.video_url||'';renderDay(S,di,wi);showToast('Trocado por '+nv.exercicio+' (toque em Trocar para outra opção)','');try{if(wkId&&wkData)await sb.from('workouts').update({programa:wkData}).eq('id',wkId)}catch(e2){}}catch(e){showToast('Nao foi possivel trocar agora','')}finally{if(btn)btn.disabled=false}}
+function __low(x){return String(x||'').toLowerCase()}
+function __exNome(e){return String((e&&(e.nome||e.exercicio||e.name))||'').trim()}
+async function trocarExercicio(wi,di,ei,btn){if(!podeVipPago()){vipModal('Trocar exercício é do VIP','No VIP você troca qualquer exercício por um equivalente com um toque, o app sugere a carga de cada treino e a Tobi tira suas dúvidas na hora.');return}if(window.__ex){showToast('Feche o treino em andamento para trocar um exercício','&#9888;&#65039;');return}var S=window.__rdS;if(!S||!S[di]||!S[di].exercicios||!S[di].exercicios[ei])return;if(btn)btn.disabled=true;try{if(!__exCat){var rc=await sb.from('exercicios').select('exercicio,grupo_muscular,subgrupo,equipamento,nivel,padrao_movimento,variacoes,contraindicacoes,video_url');if(rc.error||!rc.data)throw new Error('cat');__exCat=rc.data}var ex=S[di].exercicios[ei];var nome=__exNome(ex);var low=__low;var cur=__exCat.find(function(c){return low(c.exercicio)===low(nome)});if(!cur){showToast('Sem equivalente para este exercício','');return}var p=(typeof profile!=='undefined'&&profile)?profile:{};var mat=low(p.materiais),rest=low(p.restricoes);var used={};S.forEach(function(s){(s.exercicios||[]).forEach(function(e){used[low(__exNome(e))]=1})});var semEq=/sem equip|peso do corpo|nenhum|casa|calistenia/.test(mat)&&mat.length<80;var cands=__exCat.filter(function(c){if(low(c.exercicio)===low(nome)||used[low(c.exercicio)])return false;if(c.grupo_muscular!==cur.grupo_muscular)return false;if(rest&&c.contraindicacoes){var cs=low(c.contraindicacoes).split(/[,;|]/);for(var i=0;i<cs.length;i++){var t=cs[i].trim();if(t.length>3&&rest.indexOf(t)>-1)return false}}if(mat&&c.equipamento){var eq=low(c.equipamento);if(semEq&&!/(peso|corpo|nenhum|sem)/.test(eq))return false}return true});cands.forEach(function(c){var s=0;if(cur.padrao_movimento&&c.padrao_movimento===cur.padrao_movimento)s+=4;if(cur.subgrupo&&c.subgrupo===cur.subgrupo)s+=3;if(cur.nivel&&c.nivel===cur.nivel)s+=1;if(low(cur.variacoes).indexOf(low(c.exercicio))>-1)s+=5;c.__s=s+Math.random()*0.5});cands.sort(function(a,b){return b.__s-a.__s});if(!cands.length){showToast('Sem equivalente disponível','');return}swapModal(S,di,ei,wi,cur,cands.slice(0,6),0)}catch(e){showToast('Não foi possível trocar agora','')}finally{if(btn)btn.disabled=false}}
+function __swapCol(tit,c,ex){var v=c&&c.video_url?'<a href="'+escChat(c.video_url)+'" target="_blank" rel="noopener" style="color:var(--g);font-size:13px">&#9654; Ver vídeo</a>':'<span style="font-size:13px;color:var(--muted)">Sem vídeo</span>';return '<div style="flex:1;min-width:0;background:#111;border:1px solid var(--border);border-radius:12px;padding:12px"><div style="font-size:11px;font-weight:800;letter-spacing:1px;color:var(--muted);margin-bottom:6px">'+tit+'</div><div style="font-weight:800;font-size:15px;line-height:1.3;margin-bottom:8px">'+escChat(c?c.exercicio:__exNome(ex))+'</div><div style="font-size:13px;color:#cfcfcf;line-height:1.5">Músculo: '+escChat((c&&c.grupo_muscular)||'-')+(c&&c.subgrupo?' ('+escChat(c.subgrupo)+')':'')+'<br>Equipamento: '+escChat((c&&c.equipamento)||'-')+'</div><div style="margin-top:8px">'+v+'</div></div>'}
+function swapModal(S,di,ei,wi,cur,cands,k){var nv=cands[k%cands.length];var ex=S[di].exercicios[ei];var ov=document.createElement('div');ov.id='swap-ov';ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px';ov.innerHTML='<div style="background:#181818;border:1px solid var(--border);border-radius:14px;max-width:520px;width:100%;padding:18px;color:#f0f0f0"><div style="font-size:18px;font-weight:800;margin-bottom:4px">Trocar exercício?</div><div style="font-size:13px;color:var(--muted);margin-bottom:12px">Nada muda no seu treino até você confirmar. Séries, repetições e método continuam os mesmos.</div><div style="display:flex;gap:8px;align-items:stretch">'+__swapCol('ATUAL',cur,ex)+'<div style="align-self:center;color:var(--g);font-size:20px">&#8594;</div>'+__swapCol('PROPOSTO',nv,null)+'</div><button class="btn btn-p" id="sw-ok" style="margin-top:14px">Confirmar troca</button>'+(cands.length>1?'<button class="btn btn-s" id="sw-next" style="margin-top:8px">Ver outra opção ('+((k%cands.length)+1)+' de '+cands.length+')</button>':'')+'<button class="btn" id="sw-no" style="margin-top:8px">Cancelar</button></div>';document.body.appendChild(ov);var fechar=function(){ov.remove()};ov.onclick=function(e){if(e.target===ov)fechar()};ov.querySelector('#sw-no').onclick=fechar;var nx=ov.querySelector('#sw-next');if(nx)nx.onclick=function(){fechar();swapModal(S,di,ei,wi,cur,cands,k+1)};ov.querySelector('#sw-ok').onclick=function(){fechar();aplicarTroca(S,di,ei,wi,nv)}}
+function __setNome(ex,n){if(ex.nome!==undefined)ex.nome=n;else if(ex.exercicio!==undefined)ex.exercicio=n;else ex.nome=n}
+async function __salvarPrograma(){try{if(wkId&&wkData)await sb.from('workouts').update({programa:wkData}).eq('id',wkId)}catch(e){}}
+function __histTroca(reg){try{if(wkData&&typeof wkData==='object'){wkData.historico_trocas=(wkData.historico_trocas||[]).concat([reg]).slice(-50)}}catch(e){}}
+async function aplicarTroca(S,di,ei,wi,nv){var ex=S[di].exercicios[ei];var old=JSON.parse(JSON.stringify(ex));var de=__exNome(ex);__setNome(ex,nv.exercicio);ex.video_url=nv.video_url||'';if(ex.video)ex.video=nv.video_url||'';__histTroca({em:new Date().toISOString(),sessao:(S[di].nome||S[di].foco||''),de:de,para:nv.exercicio});renderDay(S,di,wi);await __salvarPrograma();__swapUndo={S:S,di:di,ei:ei,wi:wi,old:old,de:de,para:nv.exercicio,ate:Date.now()+5*60*1000};mostrarDesfazer()}
+function mostrarDesfazer(){esconderDesfazer(true);var u=__swapUndo;if(!u)return;var b=document.createElement('div');b.id='undo-bar';b.style.cssText='position:fixed;left:12px;right:12px;bottom:16px;z-index:99998;background:#1f2a1f;border:1px solid var(--g);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:14px;color:#f0f0f0;max-width:560px;margin:0 auto';b.innerHTML='<div style="flex:1;line-height:1.35">Trocado: <b>'+escChat(u.de)+'</b> &#8594; <b>'+escChat(u.para)+'</b><div style="font-size:12px;color:var(--muted)">Você pode desfazer por 5 minutos.</div></div><button class="btn btn-p" style="width:auto;margin:0;padding:8px 14px" onclick="desfazerTroca()">Desfazer</button><button aria-label="Fechar" onclick="esconderDesfazer()" style="background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer">&times;</button>';document.body.appendChild(b);clearTimeout(window.__undoT);window.__undoT=setTimeout(function(){esconderDesfazer()},5*60*1000)}
+function esconderDesfazer(manterDados){var b=document.getElementById('undo-bar');if(b)b.remove();clearTimeout(window.__undoT);if(!manterDados)__swapUndo=null}
+async function desfazerTroca(){var u=__swapUndo;if(!u||Date.now()>u.ate){esconderDesfazer();showToast('O prazo para desfazer acabou','');return}var arr=u.S[u.di].exercicios;var ex=arr[u.ei];Object.keys(ex).forEach(function(k){delete ex[k]});Object.assign(ex,u.old);__histTroca({em:new Date().toISOString(),sessao:(u.S[u.di].nome||u.S[u.di].foco||''),de:u.para,para:u.de,desfeita:true});esconderDesfazer();renderDay(u.S,u.di,u.wi);await __salvarPrograma();showToast('Troca desfeita: '+u.de+' voltou ao treino','&#8617;&#65039;')}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.swap-btn');if(b)trocarExercicio(parseInt(b.dataset.wi),parseInt(b.dataset.di),parseInt(b.dataset.ei),b)});
 try{if(/[?&](cadastro=1|plano=vip)/.test(location.search)){var __cdN=0,__cdI=setInterval(function(){__cdN++;var sa=document.getElementById('screen-auth');if(typeof user!=='undefined'&&user){clearInterval(__cdI);return}if(sa&&sa.classList.contains('active')&&typeof authTab==='function'&&document.getElementById('tab-up')){if(authMode!=='up')authTab('up');if(__cdN>20)clearInterval(__cdI)}if(__cdN>40)clearInterval(__cdI)},150)}}catch(e){}
 
@@ -3916,7 +3986,7 @@ async function __getLimites(){try{if(!window.__planosCache){var r=await sb.from(
 window.__regras=null;
 function regraDe(metodo){var m=String(metodo||'').toLowerCase().replace(/[-_]/g,' ');var R=window.__regras||[{metodo:'tradicional',reps_min:8,reps_max:12,inc_pct:5,sessoes_estagnacao:3},{metodo:'bi set',reps_min:10,reps_max:12,inc_pct:5},{metodo:'super set',reps_min:10,reps_max:12,inc_pct:5},{metodo:'rest pause',reps_min:6,reps_max:10,inc_pct:3.5},{metodo:'drop set',reps_min:8,reps_max:12,inc_pct:5}];var f=null;R.forEach(function(r){if(r.metodo!=='tradicional'&&m.indexOf(r.metodo)>-1)f=r});return f||R.find(function(r){return r.metodo==='tradicional'})}
 function fmtKg(n){return String(Math.round(n*10)/10).replace('.',',')}
-function sugestaoCarga(name,metodo,ultima){try{var key=String(name||'').trim().toLowerCase();var raw=(window.__hist&&window.__hist[key])||[];var h=[],seen={};raw.forEach(function(x){var p=parseFloat(String(x.peso).replace(',','.')),rp=parseInt(x.reps,10);if(!(p>0)||!(rp>0))return;if(seen[x.d])return;seen[x.d]=1;h.push({peso:p,reps:rp})});if(!h.length&&ultima&&ultima.peso!=null&&ultima.reps!=null){var p0=parseFloat(String(ultima.peso).replace(',','.')),r0=parseInt(ultima.reps,10);if(p0>0&&r0>0)h.push({peso:p0,reps:r0})}if(!h.length)return '';var L=h[0];var r=Object.assign({},regraDe(metodo));var __pm=String(arguments[3]||"").match(/(\d+)\s*[-–a]\s*(\d+)/);if(__pm){r.reps_min=+__pm[1];r.reps_max=+__pm[2]}else{var __p1=String(arguments[3]||"").match(/^\s*(\d+)\s*$/);if(__p1){r.reps_min=r.reps_max=+__p1[1]}}var step=/halter|dumbbell|kettlebell/i.test(name)?1:2.5;var inc=Math.max(step,Math.round(L.peso*r.inc_pct/100/step)*step);var nSes=r.sessoes_estagnacao||3;var alerta='';if(h.length>=nSes){var parado=true;for(var i=0;i<nSes-1;i++){var A=h[i],B=h[i+1];if(A.peso>B.peso||(A.peso===B.peso&&A.reps>B.reps)){parado=false;break}}if(parado)alerta='<div class="sug-alerta">Sem evolu&ccedil;&atilde;o h&aacute; '+nSes+' sess&otilde;es. Toque em <b>Trocar</b> para destravar.</div>'}var txt,subiu=L.reps>=r.reps_max;if(!podeVip()){txt=subiu?'Voc&ecirc; fez '+L.reps+' reps com '+fmtKg(L.peso)+' kg. No <b>VIP</b>, seu pr&oacute;ximo treino j&aacute; viria com <b>'+fmtKg(L.peso+inc)+' kg</b>.':'No <b>VIP</b> o app calcula a carga de hoje a partir dos seus registros.';return '<div class="sug-carga" style="cursor:pointer" onclick="assinarPlano(\'vip\')">&#128274; '+txt+'</div>'}if(subiu){txt='Sugest&atilde;o hoje: <b>'+fmtKg(L.peso+inc)+' kg</b> (voc&ecirc; fez '+L.reps+' reps com '+fmtKg(L.peso)+' kg)'}else if(L.reps<r.reps_min&&h[1]&&h[1].reps<r.reps_min&&h[1].peso>=L.peso){var nv=Math.max(step,Math.round((L.peso-inc)/step)*step);txt='Sugest&atilde;o hoje: reduzir para <b>'+fmtKg(nv)+' kg</b> e buscar '+r.reps_min+' a '+r.reps_max+' reps (2 sess&otilde;es abaixo de '+r.reps_min+')'}else if(L.reps<r.reps_min){txt='Sugest&atilde;o hoje: <b>'+fmtKg(L.peso)+' kg</b> e busque '+r.reps_min+' a '+r.reps_max+' reps (&uacute;ltima: '+L.reps+')'}else{txt='Sugest&atilde;o hoje: <b>'+fmtKg(L.peso)+' kg</b> e busque '+r.reps_max+' reps (&uacute;ltima: '+L.reps+')'}return '<div class="sug-carga">'+txt+'</div>'+alerta}catch(e){return ''}}
+function sugestaoCarga(name,metodo,ultima){try{var key=String(name||'').trim().toLowerCase();var raw=(window.__hist&&window.__hist[key])||[];var h=[],seen={};raw.forEach(function(x){var p=parseFloat(String(x.peso).replace(',','.')),rp=parseInt(x.reps,10);if(!(p>0)||!(rp>0))return;if(seen[x.d])return;seen[x.d]=1;h.push({peso:p,reps:rp})});if(!h.length&&ultima&&ultima.peso!=null&&ultima.reps!=null){var p0=parseFloat(String(ultima.peso).replace(',','.')),r0=parseInt(ultima.reps,10);if(p0>0&&r0>0)h.push({peso:p0,reps:r0})}if(!h.length)return '';var L=h[0];var r=Object.assign({},regraDe(metodo));var __pm=String(arguments[3]||"").match(/(\d+)\s*[-–a]\s*(\d+)/);if(__pm){r.reps_min=+__pm[1];r.reps_max=+__pm[2]}else{var __p1=String(arguments[3]||"").match(/^\s*(\d+)\s*$/);if(__p1){r.reps_min=r.reps_max=+__p1[1]}}var step=/halter|dumbbell|kettlebell/i.test(name)?1:2.5;var inc=Math.max(step,Math.round(L.peso*r.inc_pct/100/step)*step);var nSes=r.sessoes_estagnacao||3;var alerta='';if(h.length>=nSes){var parado=true;for(var i=0;i<nSes-1;i++){var A=h[i],B=h[i+1];if(A.peso>B.peso||(A.peso===B.peso&&A.reps>B.reps)){parado=false;break}}if(parado)alerta='<div class="sug-alerta">Sem evolu&ccedil;&atilde;o h&aacute; '+nSes+' sess&otilde;es. Toque em <b>Trocar</b> para destravar.</div>'}var txt,subiu=L.reps>=r.reps_max;if(!podeVip()){txt=subiu?'Voc&ecirc; fez '+L.reps+' reps com '+fmtKg(L.peso)+' kg. No <b>VIP</b>, seu pr&oacute;ximo treino j&aacute; viria com <b>'+fmtKg(L.peso+inc)+' kg</b>.':'No <b>VIP</b> o app calcula a carga de hoje a partir dos seus registros.';return '<div class="sug-carga" style="cursor:pointer" onclick="vipModal(\'Carga sugerida é do VIP\',\'No VIP o app calcula a carga de cada treino a partir do que você registrou: sobe quando você bate o topo das repetições e reduz quando fica abaixo duas vezes.\')">&#128274; '+txt+'</div>'}if(subiu){txt='Sugest&atilde;o hoje: <b>'+fmtKg(L.peso+inc)+' kg</b> (voc&ecirc; fez '+L.reps+' reps com '+fmtKg(L.peso)+' kg)'}else if(L.reps<r.reps_min&&h[1]&&h[1].reps<r.reps_min&&h[1].peso>=L.peso){var nv=Math.max(step,Math.round((L.peso-inc)/step)*step);txt='Sugest&atilde;o hoje: reduzir para <b>'+fmtKg(nv)+' kg</b> e buscar '+r.reps_min+' a '+r.reps_max+' reps (2 sess&otilde;es abaixo de '+r.reps_min+')'}else if(L.reps<r.reps_min){txt='Sugest&atilde;o hoje: <b>'+fmtKg(L.peso)+' kg</b> e busque '+r.reps_min+' a '+r.reps_max+' reps (&uacute;ltima: '+L.reps+')'}else{txt='Sugest&atilde;o hoje: <b>'+fmtKg(L.peso)+' kg</b> e busque '+r.reps_max+' reps (&uacute;ltima: '+L.reps+')'}return '<div class="sug-carga">'+txt+'</div>'+alerta}catch(e){return ''}}
 (async function(){try{var r=await sb.from('progressao_regras').select('*');if(!r.error&&r.data&&r.data.length)window.__regras=r.data}catch(e){}})();
 
 var __ex=null;
