@@ -212,6 +212,7 @@ function saudeHtml(S){
     ['VIP no app sem assinatura ativa/cortesia',S.vip_sem_assinatura,S.vip_sem_assinatura?'warn':'ok'],
     ['Assinatura ativa com aluno fora do VIP',S.assinatura_sem_vip,S.assinatura_sem_vip?'bad':'ok'],
     ['Cancelamentos sem motivo registrado',S.cancel_sem_motivo,S.cancel_sem_motivo?'warn':'ok'],
+    ['Pagamentos sem conta no app',(S.pagos_sem_conta||[]).length,(S.pagos_sem_conta||[]).length?'bad':'ok'],
     ['Cadastros sem origem desde '+dBR(S.inicio_rastreio),S.sem_origem,S.sem_origem?'warn':'ok'],
     ['Cadastros anteriores ao rastreamento',S.sem_origem_antigos,'mut'],
     ['"Link Geral" sem nome próprio ativos',S.links_gerais_ativos,S.links_gerais_ativos?'warn':'ok']
@@ -220,6 +221,8 @@ function saudeHtml(S){
   var g=S.grupos_dup||[];
   if(g.length){h+='<div class="a2-sub">Possíveis duplicadas: escolha a conta que fica. As outras saem das métricas (nada é apagado).</div>';
     g.forEach(function(gr,gi){h+='<div class="a2-dup">'+(gr.contas||[]).map(function(c){return '<div class="a2-dupi"><div><b>'+esc(c.nome||'(sem nome)')+'</b> <small>'+esc(c.email||'')+'</small><div class="a2-mut" style="font-size:12px">'+esc((c.plano||'free').toUpperCase())+' · cadastro '+dBR(c.cadastro)+' · '+c.treinos+' treino(s)'+(c.pago?' · já pagou':'')+'</div></div><button class="a2-btn" data-manter="'+gi+'|'+c.id+'">Manter esta</button></div>';}).join('')+'<button class="a2-btn a2-ghost" data-naodup="'+gi+'">Não são a mesma pessoa</button></div>';});}
+  var ps=S.pagos_sem_conta||[];
+  if(ps.length){h+='<div class="a2-warn" style="margin-top:12px"><b>Pagamento sem conta no app:</b> '+ps.length+' pagamento(s) confirmado(s) na Stripe com e-mail que não existe no app. A pessoa pagou e provavelmente não tem o VIP. Contate e libere o VIP na conta certa.</div>'+ps.map(function(p){return '<div class="a2-dupi"><div><b>'+esc(p.email)+'</b> <small>'+brl(p.valor)+' em '+dBR(p.data)+'</small></div><a class="a2-btn" href="mailto:'+esc(p.email)+'?subject='+encodeURIComponent('Seu VIP no To Be Fitness')+'">Escrever</a></div>';}).join('');}
   var s=S.suspeitos_teste||[];
   if(s.length){h+='<div class="a2-sub">E-mails que parecem de teste:</div>'+s.map(function(c){return '<div class="a2-dupi"><div><b>'+esc(c.nome||'(sem nome)')+'</b> <small>'+esc(c.email||'')+'</small></div><button class="a2-btn" data-teste="'+c.id+'">Marcar como teste</button></div>';}).join('');}
   h+='</div>';

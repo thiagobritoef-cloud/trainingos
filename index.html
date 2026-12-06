@@ -382,7 +382,7 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
     </div>
     <div id="auth-form-fields">
     <div id="auth-msg"></div>
-    <div class="fg" id="a-nome-row" style="display:none"><label>Seu nome</label><input type="text" id="a-nome" placeholder="Como quer ser chamado" autocomplete="given-name"></div>
+    <div class="fg" id="a-nome-row" style="display:none"><label>Nome e sobrenome</label><input type="text" id="a-nome" placeholder="Ex.: Ana Souza" autocomplete="name"></div>
     <div class="fg"><label>Email</label><input type="email" id="a-email" placeholder="seu@email.com" autocomplete="email"></div>
     <div class="fg"><label>Senha</label><input type="password" id="a-pass" placeholder="Mínimo 6 caracteres" onkeydown="if(event.key==='Enter')doAuth()"></div>
     <div id="a-terms-row" style="display:none;margin:2px 0 12px;font-size:12px;color:var(--muted);line-height:1.45"><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="a-terms" style="margin-top:2px"><span>Tenho 18 anos ou mais e li e aceito os <a href="termos.html" target="_blank" style="color:var(--g);font-weight:700">Termos de Uso</a> (incluindo cobran&ccedil;a e cancelamento) e a <a href="privacidade.html" target="_blank" style="color:var(--g);font-weight:700">Pol&iacute;tica de Privacidade</a>.</span></label></div>
@@ -1485,6 +1485,7 @@ function fillProfileForm() { if (!profile) return; try { renderPlanoCard(); } ca
   setVal('p-age', p.idade || '');
   setVal('p-birth', p.data_nascimento || '');
   setVal('p-weight', p.peso || '');
+  (async function () { try { var __r = await sb.from('progresso_medidas').select('data,peso').eq('user_id', user.id).gt('peso', 0).order('data', { ascending: false }).order('created_at', { ascending: false }).limit(1); var __u = __r.data && __r.data[0]; var __w = document.getElementById('p-weight'); if (!__u || !__w) return; var __kg = Number(__u.peso); __w.value = __kg; var __h = document.getElementById('p-weight-hint'); if (!__h) { __h = document.createElement('div'); __h.id = 'p-weight-hint'; __h.style.cssText = 'font-size:12px;color:var(--muted);margin-top:4px'; __w.parentNode.appendChild(__h); } var __d = String(__u.data).slice(0, 10).split('-'); __h.textContent = 'Último registro: ' + String(__kg).replace('.', ',') + ' kg em ' + __d[2] + '/' + __d[1] + '/' + __d[0] + '. Ao salvar um peso novo aqui, ele entra também em Minha Evolução.'; if (profile && Number(profile.peso) !== __kg) { profile.peso = __kg; sb.from('profiles').update({ peso: __kg }).eq('id', user.id).then(function () {}); } } catch (e) {} })();
   setVal('p-height', p.altura || '');
   setVal('p-days', p.dias_semana || 5);
   setVal('p-level', p.nivel || 'Intermediario');
@@ -1536,7 +1537,9 @@ async function saveProfile() {
     duracao: data.duracao, materiais: data.materiais, restricoes: data.restricoes, objetivo_detalhado: data.objetivo_detalhado
   }));
 
+  var __pesoAntes = profile && profile.peso != null ? Number(profile.peso) : null;
   var res = await sb.from('profiles').upsert(data, { onConflict: 'id' });
+  if (!res.error && data.peso && data.peso !== __pesoAntes) { try { await sb.from('progresso_medidas').insert({ user_id: user.id, data: new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), peso: data.peso }); } catch (e) {} }
 
   btn.disabled = false; btn.textContent = 'Salvar Perfil';
 
@@ -2510,6 +2513,7 @@ async function salvarProgresso() {
     }
     var res = await sb.from('progresso_medidas').insert({ user_id: user.id, data: data, peso: peso, foto_path: fotoPath });
     if (res.error) throw res.error;
+    if (peso) { try { var __ult = await sb.from('progresso_medidas').select('data,peso').eq('user_id', user.id).gt('peso', 0).order('data', { ascending: false }).order('created_at', { ascending: false }).limit(1); var __u = __ult.data && __ult.data[0]; if (__u) { await sb.from('profiles').update({ peso: Number(__u.peso) }).eq('id', user.id); if (profile) profile.peso = Number(__u.peso); } } catch (e) {} }
     showMsg('prog-out', 'Registro salvo!', 'ok');
     document.getElementById('prog-peso').value = '';
     fileInput.value = '';
@@ -4593,7 +4597,18 @@ if(!profile.is_admin&&typeof podeVip==='function'&&!podeVip()&&typeof assinarPla
 if(n>600)clearInterval(it);},1000);})();
 </script>
 <script>
-(function(){var _g=goAdmin,carregado=null;function carregar(){if(window.__adm2)return Promise.resolve();if(!carregado)carregado=new Promise(function(res){var s=document.createElement('script');s.src='admin.js?v=20261205c';s.onload=res;s.onerror=res;document.head.appendChild(s)});return carregado}goAdmin=async function(){if(!isAdmin)return;await carregar();var r=await _g.apply(this,arguments);try{switchAdminView(adminTab)}catch(e){}return r}})();
+(function(){var _g=goAdmin,carregado=null;function carregar(){if(window.__adm2)return Promise.resolve();if(!carregado)carregado=new Promise(function(res){var s=document.createElement('script');s.src='admin.js?v=20261205d';s.onload=res;s.onerror=res;document.head.appendChild(s)});return carregado}goAdmin=async function(){if(!isAdmin)return;await carregar();var r=await _g.apply(this,arguments);try{switchAdminView(adminTab)}catch(e){}return r}})();
+</script>
+<script>
+(function(){var ALVO={home:1,profile:1,resultados:1,evolucao:1,novidades:1,workout:1,dicas:1};
+function vip(){try{return !!(profile&&(profile.is_admin||profile.plano_treino==='vip'||profile.plano_treino==='fit'))}catch(e){return false}}
+var b=document.createElement('button');b.id='tobi-fab';b.type='button';b.setAttribute('aria-label','Falar com a Tobi');b.innerHTML='<span aria-hidden="true">&#128172;</span> Tobi';
+b.style.cssText='position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:600;display:none;align-items:center;gap:6px;background:var(--g);color:#0E1113;border:0;border-radius:24px;padding:10px 16px;font-weight:800;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer';
+b.onclick=function(){try{show('suporte');setTimeout(function(){var i=document.getElementById('tobi-in');var c=document.getElementById('tobi-card');if(c)c.scrollIntoView({block:'start'});if(i)i.focus()},250)}catch(e){}};
+document.body.appendChild(b);
+function upd(){var a=document.querySelector('.screen.active');var id=a?a.id.replace('screen-',''):'';var ok=vip()&&ALVO[id]&&!(typeof adminViewMode!=='undefined'&&adminViewMode);b.style.display=ok?'inline-flex':'none';b.style.bottom=id==='home'?'calc(78px + env(safe-area-inset-bottom))':'calc(18px + env(safe-area-inset-bottom))'}
+var _s=show;show=function(id){var r=_s.apply(this,arguments);try{upd()}catch(e){}return r};
+setInterval(upd,3000);setTimeout(upd,1500);})();
 </script>
 </body>
 </html>
