@@ -561,9 +561,54 @@ async function renderPagHdr(){
       '</tbody></table></div><div class="a2-note">Preço de tabela hoje: R$ 29,90/mês.</div><button class="a2-btn" id="a2-exp-precos">Exportar CSV</button></div>';
     h+='<div class="card"><div class="ctitle">Cancelamentos e motivos</div>'+(C.length?'<div class="a2-tw"><table class="a2-t"><thead><tr><th>Data</th><th>Aluno</th><th>Valor</th><th>Motivo</th><th>Canal</th></tr></thead><tbody>'+C.map(function(c){return '<tr><td>'+dBR(c.data)+'</td><td>'+esc(c.nome||c.email||'')+'</td><td>'+brl(c.valor)+'</td><td>'+esc(c.motivo)+'</td><td>'+esc(c.canal)+'</td></tr>';}).join('')+'</tbody></table></div>':'<p class="a2-mut">Nenhum cancelamento.</p>')+
       '<div class="a2-note">Desde esta versão, o aluno informa o motivo antes de abrir a tela de cancelamento da Stripe.</div></div>';
+    h+='<div id="a2-rec"></div>';
     hd.innerHTML=h;
+    renderRecuperacao();
     hd.querySelector('#a2-exp-precos').onclick=function(){exportarCSV('Precos por aluno',[['nome','Nome'],['email','E-mail'],['status','Status'],['valor','Valor mensal'],['obs','Observação']],P);};
   }catch(e){hd.innerHTML=erroHtml(e);}
+}
+
+
+/* =================== RECUPERAÇÃO AUTOMÁTICA =================== */
+var REC={filtro:'abertos',testes:false,dados:null};
+var RST={aguardando:['Aguardando','warn'],em_regua:['Em régua','warn'],recuperado:['Recuperado','ok'],encerrado:['Encerrado sem conversão','mute'],nao_identificado:['Não identificado','bad'],erro:['Erro','bad'],cancelado:['Cancelado','mute']};
+var RTP={abandono:'Abandono',recusa:'Recusa',recorrente:'Recorrente',radar:'Bloqueio Radar'};
+async function renderRecuperacao(){
+  var el=document.getElementById('a2-rec'); if(!el)return;
+  el.innerHTML=loading();
+  try{REC.dados=await PA('recuperacao',perParams());desenharRec();}catch(e){el.innerHTML=erroHtml(e);}
+}
+function desenharRec(){
+  var el=document.getElementById('a2-rec'); if(!el||!REC.dados)return;
+  var S=REC.dados.resumo||{},C=REC.dados.casos||[],E=REC.dados.eventos_erro||[];
+  var abertos={aguardando:1,em_regua:1,nao_identificado:1,erro:1};
+  var l=C.filter(function(c){if(!REC.testes&&c.teste)return false;if(REC.filtro==='abertos')return abertos[c.status];if(REC.filtro==='recuperados')return c.status==='recuperado';if(REC.filtro==='hoje')return String(c.aberto_em).slice(0,10)===hoje();return true;});
+  var h='<div class="card"><div class="ctitle">Recuperação automática de pagamentos</div><div class="a2-grid">'+
+    '<div class="a2-kpi"><div class="a2-kl">Casos abertos</div><div class="a2-kv">'+int(S.abertos)+'</div><div class="a2-ks">'+int(S.abertos_hoje)+' aberto(s) hoje</div></div>'+
+    '<div class="a2-kpi"><div class="a2-kl">Recuperados no período</div><div class="a2-kv">'+int(S.recuperados)+'</div><div class="a2-ks">'+brl(S.valor_recuperado)+' recuperados</div></div>'+
+    '<div class="a2-kpi"><div class="a2-kl">Tempo até recuperar</div><div class="a2-kv">'+(S.tempo_medio_h==null?'—':String(S.tempo_medio_h).replace('.',',')+' h')+'</div><div class="a2-ks">média no período</div></div>'+
+    '<div class="a2-kpi'+(S.eventos_erro?' a2-alert':'')+'"><div class="a2-kl">Eventos com erro</div><div class="a2-kv">'+int(S.eventos_erro)+'</div><div class="a2-ks">último evento: '+(S.ultimo_evento?dhBR(S.ultimo_evento):'nenhum ainda')+'</div></div></div>'+
+    '<div class="a2-note">Abandono: e-mail 1 cerca de 15 a 20 min depois de um checkout sem pagamento. Recusa: na hora. Depois, lembretes com 24h e 72h, só entre 8h e 21h. A régua para sozinha quando o pagamento é confirmado, a assinatura é encerrada ou a pessoa pede para não receber.</div>'+
+    '<div class="a2-views">'+[['abertos','Abertos'],['hoje','Abertos hoje'],['recuperados','Recuperados'],['todos','Todos']].map(function(f){return '<button class="a2-chip'+(REC.filtro===f[0]?' on':'')+'" data-rf="'+f[0]+'">'+f[1]+'</button>';}).join('')+'</div>'+
+    '<label class="a2-chk"><input type="checkbox" id="a2-rect"'+(REC.testes?' checked':'')+'> Mostrar casos de homologação</label>';
+  if(E.length)h+='<div class="a2-warn">'+E.length+' evento(s) do Stripe com erro de processamento. '+E.map(function(e){return '<div style="margin-top:6px"><code>'+esc(e.tipo)+'</code> '+dhBR(e.em)+' <button class="a2-btn" data-repro="'+esc(e.id)+'">Reprocessar</button><div class="a2-sm">'+esc(String(e.erro||'').slice(0,160))+'</div></div>';}).join('')+'</div>';
+  h+='<div class="a2-tw"><table class="a2-t a2-rec"><thead><tr><th>Aberto em</th><th>Aluno</th><th>Tipo</th><th>Valor</th><th>Status</th><th>E-mails</th><th></th></tr></thead><tbody>';
+  if(!l.length)h+='<tr><td colspan="7" class="a2-mut">Nenhum caso neste filtro.</td></tr>';
+  l.forEach(function(c){
+    var st=RST[c.status]||[c.status,'mute'];
+    var env=(c.lista||[]).map(function(e){return 'E'+e.n+' '+dhBR(e.em)+' · '+esc(e.status)+(e.erro?' ('+esc(String(e.erro).slice(0,60))+')':'');}).join('<br>');
+    var dur=c.recuperado_em?Math.round((new Date(c.recuperado_em)-new Date(c.aberto_em))/36e5*10)/10:null;
+    h+='<tr><td data-l="Aberto em">'+dhBR(c.aberto_em)+'</td><td data-l="Aluno"><b>'+esc(c.nome||'(sem nome)')+'</b>'+(c.teste?' <span class="al-b mute">HOMOLOGAÇÃO</span>':'')+'<div class="a2-mail">'+esc(c.email||'sem e-mail')+'</div></td>'+
+      '<td data-l="Tipo">'+esc(RTP[c.tipo]||c.tipo)+(c.motivo?'<div class="a2-sm">'+esc(String(c.motivo).slice(0,90))+'</div>':'')+'</td><td data-l="Valor">'+(c.valor?brl(c.valor):'—')+'</td>'+
+      '<td data-l="Status"><span class="al-b '+st[1]+'">'+st[0]+'</span>'+(dur!=null?'<div class="a2-sm">em '+String(dur).replace('.',',')+' h</div>':'')+(c.proximo&&c.status==='em_regua'?'<div class="a2-sm">próximo: '+dhBR(c.proximo)+'</div>':'')+(c.obs&&(c.status==='nao_identificado'||c.status==='erro')?'<div class="a2-sm">'+esc(c.obs)+'</div><div class="a2-sm">Stripe: '+esc(c.stripe_ref||'')+' '+esc(c.stripe_customer||'')+'</div>':'')+'</td>'+
+      '<td data-l="E-mails" class="a2-sm">'+(env||'—')+'</td><td>'+(abertos[c.status]?'<button class="a2-btn a2-ghost" data-renc="'+c.id+'">Encerrar</button>':'')+'</td></tr>';
+  });
+  h+='</tbody></table></div></div>';
+  el.innerHTML=h;
+  el.querySelectorAll('[data-rf]').forEach(function(b){b.onclick=function(){REC.filtro=b.dataset.rf;desenharRec();};});
+  el.querySelector('#a2-rect').onchange=function(){REC.testes=this.checked;desenharRec();};
+  el.querySelectorAll('[data-renc]').forEach(function(b){b.onclick=async function(){if(!await a2Confirm({titulo:'Encerrar caso',texto:'Encerrar este caso? Os lembretes pendentes não serão enviados.',ok:'Encerrar'}))return;var r=await sb.functions.invoke('recuperacao',{body:{acao:'encerrar',caso_id:b.dataset.renc}});if(r.error)alert(r.error.message);renderRecuperacao();};});
+  el.querySelectorAll('[data-repro]').forEach(function(b){b.onclick=async function(){if(!await a2Confirm({titulo:'Reprocessar evento',texto:'Buscar o evento de novo no Stripe e processar a recuperação? Não duplica casos nem e-mails já enviados.',ok:'Reprocessar'}))return;var r=await sb.functions.invoke('recuperacao',{body:{acao:'reprocessar',event_id:b.dataset.repro}});alert(r.error?r.error.message:'Reprocessado.');renderRecuperacao();};});
 }
 
 /* =================== DISPAROS: régua =================== */
@@ -640,7 +685,7 @@ var css='.a2-q{display:inline-flex;align-items:center;justify-content:center;wid
 '.a2-dl dt{font-weight:800;margin-top:10px}.a2-dl dd{margin:2px 0 0;color:var(--muted);font-size:14px;line-height:1.45}.a2-chips2{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.a2-tag{background:#1f1f1f;border-radius:12px;padding:4px 10px;font-size:13px}'+
 '.a2-tk{padding:14px}.a2-late{border-left:4px solid var(--err)}.a2-tkh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.a2-tkm{font-size:15px;margin:8px 0;white-space:pre-wrap}.a2-tkctx{font-size:12px;color:var(--muted);background:#111;border-radius:8px;padding:8px;margin:6px 0}.a2-tkctx a{color:var(--g)}.a2-tkf{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}.a2-tkf select{background:#111;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:4px}.a2-tka{margin-top:6px}.a2-tkr{margin-top:8px}.a2-warn{background:#3a2e0a;color:#ffcf66;border-radius:8px;padding:8px 10px;font-size:13px;margin:6px 0}'+
 '.a2-cnt{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}.a2-ordm{font-size:13px;color:var(--muted);display:none;align-items:center;gap:6px}.a2-ordm select{background:#111;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px}.a2-ordm .a2-btn{margin:0;padding:5px 9px}'+
-'@media(max-width:760px){.a2-ordm{display:flex}.a2-al thead{display:none}.a2-al,.a2-al tbody{display:block}.a2-al tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;padding:12px 0;border-top:1px solid var(--border)}.a2-al td{display:block;border:0;padding:0;white-space:normal!important;min-width:0!important;font-size:14px}.a2-al td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:1px}.a2-al tr{position:relative;padding-left:34px}.a2-al .a2-c-sel{position:absolute;left:0;top:14px}.a2-al .a2-c-sel input{width:20px;height:20px}.a2-al .a2-c-nome,.a2-al .a2-c-sit{grid-column:1/-1}.a2-al .a2-c-nome b{font-size:16px}.a2-al .a2-mais{padding:6px 12px!important;font-size:16px}.a2-tw{overflow-x:visible}.a2-t:not(.a2-al){display:block;overflow-x:auto}.a2-pag{justify-content:center;flex-wrap:wrap}}'+
+'@media(max-width:760px){.a2-rec thead{display:none}.a2-rec,.a2-rec tbody{display:block}.a2-rec tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:10px 0;border-top:1px solid var(--border)}.a2-rec td{display:block;border:0;padding:0}.a2-rec td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);font-weight:700}.a2-ordm{display:flex}.a2-al thead{display:none}.a2-al,.a2-al tbody{display:block}.a2-al tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;padding:12px 0;border-top:1px solid var(--border)}.a2-al td{display:block;border:0;padding:0;white-space:normal!important;min-width:0!important;font-size:14px}.a2-al td[data-l]::before,.a2-rec td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:1px}.a2-al tr{position:relative;padding-left:34px}.a2-al .a2-c-sel{position:absolute;left:0;top:14px}.a2-al .a2-c-sel input{width:20px;height:20px}.a2-al .a2-c-nome,.a2-al .a2-c-sit{grid-column:1/-1}.a2-al .a2-c-nome b{font-size:16px}.a2-al .a2-mais{padding:6px 12px!important;font-size:16px}.a2-tw{overflow-x:visible}.a2-t:not(.a2-al){display:block;overflow-x:auto}.a2-pag{justify-content:center;flex-wrap:wrap}}'+
 '.a2-rg{border-top:1px solid var(--border);padding:10px 0}.a2-rgh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.a2-pl td,.a2-pl th{font-size:14px}';
 var st=document.createElement('style');st.id='a2-css';st.textContent=css;document.head.appendChild(st);
 })();
