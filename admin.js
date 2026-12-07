@@ -697,8 +697,6 @@ var css='.a2-q{display:inline-flex;align-items:center;justify-content:center;wid
 '@media(max-width:760px){.a2-rec thead{display:none}.a2-rec,.a2-rec tbody{display:block}.a2-rec tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:10px 0;border-top:1px solid var(--border)}.a2-rec td{display:block;border:0;padding:0}.a2-rec td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);font-weight:700}.a2-ordm{display:flex}.a2-al thead{display:none}.a2-al,.a2-al tbody{display:block}.a2-al tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;padding:12px 0;border-top:1px solid var(--border)}.a2-al td{display:block;border:0;padding:0;white-space:normal!important;min-width:0!important;font-size:14px}.a2-al td[data-l]::before,.a2-rec td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:1px}.a2-al tr{position:relative;padding-left:34px}.a2-al .a2-c-sel{position:absolute;left:0;top:14px}.a2-al .a2-c-sel input{width:20px;height:20px}.a2-al .a2-c-nome,.a2-al .a2-c-sit{grid-column:1/-1}.a2-al .a2-c-nome b{font-size:16px}.a2-al .a2-mais{padding:6px 12px!important;font-size:16px}.a2-tw{overflow-x:visible}.a2-t:not(.a2-al){display:block;overflow-x:auto}.a2-pag{justify-content:center;flex-wrap:wrap}}'+
 '.a2-rg{border-top:1px solid var(--border);padding:10px 0}.a2-rgh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.a2-pl td,.a2-pl th{font-size:14px}';
 var st=document.createElement('style');st.id='a2-css';st.textContent=css;document.head.appendChild(st);
-})();
-
 
 /* =================== HEART (dez/2026) =================== */
 var HEART_METAS = { H: 68, E: 60, A: 20, R: 25, T: 70 }; // ajuste aqui as metas
@@ -740,3 +738,6 @@ async function carregarHeartT() {
     el.innerHTML = heartCel('T', 'Sucesso na tarefa', null, '%', HEART_METAS.T, 'rode sql/heart.sql no Supabase para ativar');
   }
 }
+
+})();
+
