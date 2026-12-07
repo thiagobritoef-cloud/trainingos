@@ -43,6 +43,7 @@ var DEF = {
   em_risco:['Alunos em risco','Alunos em pelo menos um destes grupos: nunca acessou, cadastrou e não gerou treino, treino vencido, treino vencendo em até 7 dias, ou sem atividade há 7+ dias.'],
   vencimento:['Vencimento do treino','Data do último treino gerado + duração do treino (semanas × 7).'],
   sus:['SUS (usabilidade)','Questionário padrão de 10 frases, nota de 0 a 100. Acima de 68 é bom; acima de 80, excelente. Aparece 1 dia depois do 1º treino gerado.'],
+  heart:['HEART (Google)','Cinco sinais de qualidade do app: Happiness (satisfação, nota SUS), Engagement (dos alunos ativos no período, quantos registraram treino), Adoption (cadastros dos últimos 14 dias que já registraram treino), Retention (coorte mais recente com D30 completo que ainda tinha atividade no 30º dia) e Task success (sessões do modo série a série concluídas com 80%+ das séries, últimos 28 dias). Verde = meta atingida; as metas ficam em HEART_METAS no admin.js.'],
   sla:['SLA do suporte','Mensagens abertas há mais de 24 horas sem resposta ficam marcadas como atrasadas.']
 };
 function q(k){return '<button type="button" class="a2-q" data-def="'+k+'" aria-label="O que é '+esc(DEF[k]?DEF[k][0]:k)+'">?</button>';}
@@ -146,6 +147,7 @@ async function renderDashboard(){
         '<div><div style="font-size:26px;font-weight:800;color:'+(tx>=20?'var(--g)':'#f5b942')+';line-height:1">'+tx+'%</div><div class="a2-note" style="margin:4px 0 0">ativação: '+int(at)+' de '+int(nov)+' cadastros dos últimos 14 dias já registraram treino · meta 20%</div></div>'+
         '<div><div style="font-size:26px;font-weight:800;line-height:1">'+int(A.trial_ativos)+'</div><div class="a2-note" style="margin:4px 0 0">em teste VIP de 7 dias agora</div></div></div>'+
         '<div class="a2-note">Esta é a métrica que guia as decisões: quem registra treino volta, e quem volta assina. O Google Ads só deve ser ligado quando a ativação passar de 20%.</div></div>';})();
+    h+=heartHtml(A,K,C,U);
     h+='<div class="a2-sec">Aquisição e uso <span>no período</span></div><div class="a2-grid">'+
       kpi('cadastros',int(K.cadastros))+
       kpi('ativos',int(K.ativos),pct(K.ativos,A.alunos)+' da base de '+int(A.alunos))+
@@ -200,6 +202,7 @@ async function renderDashboard(){
     var eo=el.querySelector('#a2-exp-orig'); if(eo)eo.onclick=function(){exportarCSV('Origem',[['canal','Canal'],['cadastros','Cadastros'],['perfil','Perfil completo'],['gerou','Gerou treino'],['vip','VIP'],['receita','Receita (R$)']],O,p);};
     ligarSaude(el);
     moverFunil();
+    carregarHeartT();
   }catch(e){el.innerHTML=erroHtml(e);}
 }
 
@@ -695,3 +698,45 @@ var css='.a2-q{display:inline-flex;align-items:center;justify-content:center;wid
 '.a2-rg{border-top:1px solid var(--border);padding:10px 0}.a2-rgh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.a2-pl td,.a2-pl th{font-size:14px}';
 var st=document.createElement('style');st.id='a2-css';st.textContent=css;document.head.appendChild(st);
 })();
+
+
+/* =================== HEART (dez/2026) =================== */
+var HEART_METAS = { H: 68, E: 60, A: 20, R: 25, T: 70 }; // ajuste aqui as metas
+function heartCel(letra, nome, valor, unidade, meta, detalhe) {
+  var tem = valor != null && !isNaN(valor);
+  var ok = tem && valor >= meta;
+  var cor = !tem ? 'var(--muted)' : (ok ? 'var(--g)' : '#f5b942');
+  return '<div class="a2-kpi" style="border-left:3px solid ' + cor + '"><div class="a2-kl"><b style="color:' + cor + '">' + letra + '</b> · ' + esc(nome) + '</div>' +
+    '<div class="a2-kv" style="color:' + cor + '">' + (tem ? String(valor).replace('.', ',') + unidade : '—') + '</div>' +
+    '<div class="a2-ks">meta ' + meta + unidade + (detalhe ? ' · ' + detalhe : '') + '</div></div>';
+}
+function heartHtml(A, K, C, U) {
+  try {
+    var H = U && U.n ? Number(U.media) : null;
+    var E = n0(K.ativos) ? Math.round(n0(K.registraram) / n0(K.ativos) * 100) : null;
+    var Ad = n0(A.ns_novos) ? Math.round(n0(A.ns_novos_ativados) / n0(A.ns_novos) * 100) : null;
+    var coorte = (C || []).filter(function (c) { return c.elig30; }).slice(-1)[0];
+    var R = coorte ? Math.round(n0(coorte.d30) / n0(coorte.elig30) * 100) : null;
+    return '<div class="card"><div class="ctitle">HEART ' + q('heart') + '</div><div class="a2-grid">' +
+      heartCel('H', 'Satisfação (SUS)', H, '', HEART_METAS.H, U && U.n ? U.n + ' resposta(s)' : 'sem respostas') +
+      heartCel('E', 'Engajamento', E, '%', HEART_METAS.E, int(K.registraram) + ' de ' + int(K.ativos) + ' ativos registraram') +
+      heartCel('A', 'Adoção (ativação 14 dias)', Ad, '%', HEART_METAS.A, int(A.ns_novos_ativados) + ' de ' + int(A.ns_novos) + ' cadastros') +
+      heartCel('R', 'Retenção D30', R, '%', HEART_METAS.R, coorte ? 'coorte ' + esc(coorte.mes) : 'aguardando coorte com 30 dias') +
+      '<div id="heart-t">' + heartCel('T', 'Sucesso na tarefa', null, '%', HEART_METAS.T, 'carregando…') + '</div>' +
+      '</div></div>';
+  } catch (e) { return ''; }
+}
+async function carregarHeartT() {
+  var el = document.getElementById('heart-t'); if (!el) return;
+  try {
+    var r = await sb.rpc('painel_heart', { dias: 28 });
+    if (r.error) throw r.error;
+    var d = r.data || {};
+    var ini = n0(d.sessoes_iniciadas), ok = n0(d.sessoes_completas);
+    var T = ini ? Math.round(ok / ini * 100) : null;
+    var det = ini ? ok + ' de ' + ini + ' sessões completas · ' + n0(d.sessoes_abandonadas) + ' abandonadas' + (d.minutos_mediana != null ? ' · ' + d.minutos_mediana + ' min (mediana)' : '') : 'sem sessões nos últimos 28 dias';
+    el.innerHTML = heartCel('T', 'Sucesso na tarefa', T, '%', HEART_METAS.T, det);
+  } catch (e) {
+    el.innerHTML = heartCel('T', 'Sucesso na tarefa', null, '%', HEART_METAS.T, 'rode sql/heart.sql no Supabase para ativar');
+  }
+}
