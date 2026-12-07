@@ -503,6 +503,7 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
 </div>
 <div class="cnt">
 <div id="msg-banner-area"></div>
+<div id="trial-area"></div>
 <div id="passos-area"></div>
 <div id="cutucada-area"></div>
 
@@ -4604,7 +4605,7 @@ if(!profile.is_admin&&typeof podeVip==='function'&&!podeVip()&&typeof assinarPla
 if(n>600)clearInterval(it);},1000);})();
 </script>
 <script>
-(function(){var _g=goAdmin,carregado=null;function carregar(){if(window.__adm2)return Promise.resolve();if(!carregado)carregado=new Promise(function(res){var s=document.createElement('script');s.src='admin.js?v=20261206a';s.onload=res;s.onerror=res;document.head.appendChild(s)});return carregado}goAdmin=async function(){if(!isAdmin)return;await carregar();var r=await _g.apply(this,arguments);try{switchAdminView(adminTab)}catch(e){}return r}})();
+(function(){var _g=goAdmin,carregado=null;function carregar(){if(window.__adm2)return Promise.resolve();if(!carregado)carregado=new Promise(function(res){var s=document.createElement('script');s.src='admin.js?v=20261207a';s.onload=res;s.onerror=res;document.head.appendChild(s)});return carregado}goAdmin=async function(){if(!isAdmin)return;await carregar();var r=await _g.apply(this,arguments);try{switchAdminView(adminTab)}catch(e){}return r}})();
 </script>
 <script>
 (function(){var ALVO={home:1,profile:1,resultados:1,evolucao:1,novidades:1,workout:1,dicas:1};
@@ -4652,6 +4653,80 @@ async function planejarPrimeiroTreino(){
     }});
   }catch(e){}
 }
+</script>
+
+<script>
+// ===== Teste VIP de 7 dias + Free liberado por semana de uso =====
+function emTrial(){var p=(typeof profile!=='undefined'&&profile)||{};return p.plano_treino==='vip'&&!!p.trial_vip_ate&&new Date(p.trial_vip_ate).getTime()>Date.now()}
+function trialDiasRest(){try{return Math.max(0,Math.ceil((new Date(profile.trial_vip_ate).getTime()-Date.now())/864e5))}catch(e){return 0}}
+function trialFimTxt(){try{return new Date(profile.trial_vip_ate).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}catch(e){return ''}}
+(function(){
+  var _ps=planoStatus;
+  planoStatus=function(){var r=_ps();if(emTrial())return{tipo:'trial',rotulo:'Teste VIP grátis até '+trialFimTxt()+' ('+trialDiasRest()+' dia'+(trialDiasRest()===1?'':'s')+'). Depois volta ao Free, se você não assinar.',vip:true,preco:r.preco};return r};
+  var _as=assinarPlano;
+  assinarPlano=async function(planoId,msgId){if(emTrial()&&planoId==='vip'){var pt=profile.plano_treino;profile.plano_treino='free';try{return await _as(planoId,msgId)}finally{profile.plano_treino=pt}}return _as(planoId,msgId)};
+  var _rpc=renderPlanoCard;
+  renderPlanoCard=function(){if(!emTrial())return _rpc();var pt=profile.plano_treino;profile.plano_treino='free';try{_rpc()}finally{profile.plano_treino=pt}var el=document.getElementById('plano-status');if(el)el.innerHTML=planoStatus().rotulo};
+})();
+function trialElegivel(){var p=(typeof profile!=='undefined'&&profile)||{};return !!user&&!p.is_admin&&(p.plano_treino||'free')==='free'&&!p.trial_vip_inicio}
+function ofertaTrial(origem){
+  if(!trialElegivel()||document.getElementById('trial-ov'))return;
+  var ov=document.createElement('div');ov.id='trial-ov';
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99995;display:flex;align-items:center;justify-content:center;padding:16px';
+  ov.innerHTML='<div style="background:var(--card);border:1px solid var(--vip,#22C55E);border-radius:16px;max-width:440px;width:100%;padding:22px;color:#f0f0f0;text-align:center">'+
+    (origem==='registro'?'<div style="font-size:34px">&#127881;</div><div style="font-size:19px;font-weight:800;margin:4px 0 6px">Primeiro treino registrado!</div><div style="font-size:15px;color:#cfcfcf;margin-bottom:12px">Para comemorar, você ganhou <b style="color:var(--g)">7 dias de VIP grátis</b>.</div>':'<div style="font-size:19px;font-weight:800;margin-bottom:8px">Teste o VIP por 7 dias, grátis</div>')+
+    '<div style="text-align:left;font-size:14px;line-height:1.6;background:#111;border-radius:10px;padding:12px 14px;margin-bottom:12px">&#10003; Todas as semanas do programa liberadas<br>&#10003; Troca de exercício e treino de acordo com o seu material<br>&#10003; Carga sugerida e histórico completo com gráfico<br>&#10003; Tobi, o assistente que tira dúvidas na hora</div>'+
+    '<div style="font-size:12px;color:var(--muted);margin-bottom:12px">Sem cartão e sem cobrança. Depois de 7 dias, sua conta volta sozinha para o Free, a menos que você decida assinar (R$ 29,90/mês, cancele quando quiser).</div>'+
+    '<div class="msg" id="trial-msg"></div><button class="btn btn-p" id="trial-ok">Ativar meus 7 dias grátis</button><button class="btn" id="trial-no" style="margin-top:8px">Agora não</button></div>';
+  document.body.appendChild(ov);
+  ov.querySelector('#trial-no').onclick=function(){try{localStorage.setItem('tbf_trial_adiado_'+user.id,String(Date.now()))}catch(e){}ov.remove();try{renderTrialArea()}catch(e){}};
+  ov.querySelector('#trial-ok').onclick=async function(){var b=this;b.disabled=true;b.textContent='Ativando...';
+    try{var r=await sb.rpc('iniciar_trial_vip');var d=r.data||{};
+      if(r.error||!d.ok){var m={ja_usou:'Você já usou o seu teste VIP.',ja_vip:'Você já tem acesso VIP.',ja_assinou:'O teste é só para quem ainda não assinou.',sem_registro:'Registre seu primeiro treino para liberar o teste.'}[d.motivo]||'Não foi possível ativar agora. Tente de novo em instantes.';showMsg('trial-msg',m);b.disabled=false;b.textContent='Tentar de novo';return}
+      profile.plano_treino='vip';profile.trial_vip_inicio=new Date().toISOString();profile.trial_vip_ate=d.ate;
+      ov.remove();showToast('VIP liberado até '+trialFimTxt()+'. Aproveite!','&#11088;');
+      try{renderPlanoCard();gateMat();renderTrialArea();if(wkData)renderWorkout(wkData)}catch(e){}
+    }catch(e){showMsg('trial-msg','Não foi possível ativar agora. Tente de novo em instantes.');b.disabled=false;b.textContent='Tentar de novo'}};
+}
+async function renderTrialArea(){var el=document.getElementById('trial-area');if(!el||!user)return;el.innerHTML='';
+  if(emTrial()){var dr=trialDiasRest();el.innerHTML='<div class="card" style="margin-bottom:12px;border-color:var(--g)"><div style="font-weight:800;font-size:16px">&#11088; Você está no teste VIP: '+(dr<=1?'último dia':'faltam '+dr+' dias')+'</div><div style="font-size:14px;color:var(--muted);margin:6px 0 10px">Termina em '+trialFimTxt()+'. Para continuar com tudo liberado, assine o VIP por R$ 29,90/mês e cancele quando quiser, sem multa.</div><button class="btn btn-p" onclick="assinarPlano(\'vip\')">Continuar no VIP</button></div>';return}
+  if(trialElegivel()){try{var d=await __ppDados();if(d&&d.l>0)el.innerHTML='<div class="card" style="margin-bottom:12px"><div style="font-weight:800;font-size:16px">Você ganhou 7 dias de VIP grátis</div><div style="font-size:14px;color:var(--muted);margin:6px 0 10px">Todas as semanas liberadas, troca de exercício, treino pelo seu material e o Tobi. Sem cartão.</div><button class="btn btn-p" onclick="ofertaTrial(\'home\')">Ativar agora</button></div>'}catch(e){}}
+}
+(function(){var _sh=show;show=function(id){_sh(id);if(id==='home'){try{renderTrialArea()}catch(e){}}}})();
+
+// Free: semana 1 liberada; cada 2 treinos registrados liberam a semana seguinte
+window.__semInfo=null;
+async function carregarSemLib(){
+  try{if(!user||!wkId)return null;var w=wkId;var r=await sb.from('logs_execucao').select('semana,dia_nome,data').eq('user_id',user.id).eq('workout_id',w).limit(2000);
+    var set={};(r.data||[]).forEach(function(x){set[(x.semana||'')+'|'+(x.dia_nome||x.data||'')]=1});var n=Object.keys(set).length;
+    window.__semInfo={wk:w,sess:n,lib:1+Math.floor(n/2)};return window.__semInfo}catch(e){return null}}
+function semBloq(wi){try{if(podeVip()||adminViewMode)return false;var i=window.__semInfo;return !!(i&&i.wk===wkId&&wi+1>i.lib)}catch(e){return false}}
+(function(){
+  var _rw=renderWeek;
+  renderWeek=function(semanas,wi){
+    if(!semBloq(wi))return _rw(semanas,wi);
+    var i=window.__semInfo,falta=Math.max(1,2*wi-i.sess),area=document.getElementById('day-area');
+    area.innerHTML='<div class="card" style="text-align:center"><div style="font-size:30px">&#128274;</div><div style="font-weight:800;font-size:17px;margin:4px 0 6px">Semana '+(wi+1)+' ainda bloqueada</div>'+
+      '<div style="font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:12px">No Free, cada nova semana libera quando você registra 2 treinos. Falta'+(falta>1?'m ':' ')+'<b style="color:#f0f0f0">'+falta+' treino'+(falta>1?'s':'')+'</b> para liberar esta.</div>'+
+      '<button class="btn btn-p" onclick="irSemanaLib()">Ir para a semana '+i.lib+'</button>'+
+      (trialElegivel()?'<button class="btn" style="margin-top:8px" onclick="ofertaTrial(\'semana\')">Liberar tudo: 7 dias de VIP grátis</button>':'<div style="font-size:12px;color:var(--muted);margin-top:10px">No VIP, todas as semanas ficam liberadas desde o primeiro dia.</div><button class="btn" style="margin-top:8px" onclick="assinarPlano(\'vip\')">Assinar VIP - R$ 29,90/mês</button>')+'</div>';
+  };
+  var _rwk=renderWorkout;
+  renderWorkout=function(wk){_rwk(wk);if(podeVip()||adminViewMode)return;var w=wkId;carregarSemLib().then(function(i){if(!i||i.wk!==w)return;marcarSemanas()})};
+})();
+function marcarSemanas(){var tabs=document.querySelectorAll('#week-tabs .tab');var ativaBloq=false;tabs.forEach(function(t){var wi=parseInt(t.dataset.wi,10);var b=semBloq(wi);if(b&&t.textContent.indexOf('🔒')<0)t.textContent='🔒 '+t.textContent;if(!b)t.textContent=t.textContent.replace('🔒 ','');if(b&&t.classList.contains('active'))ativaBloq=true});if(ativaBloq)irSemanaLib()}
+function irSemanaLib(){var i=window.__semInfo;if(!i)return;var tabs=document.querySelectorAll('#week-tabs .tab');var t=tabs[Math.min(tabs.length,i.lib)-1];if(t)t.click()}
+(function(){
+  var _reg=registrarTreinoCompleto;
+  registrarTreinoCompleto=async function(){
+    var antes=null;try{__ppReset();antes=await __ppDados()}catch(e){}
+    var r=await _reg.apply(this,arguments);
+    try{__ppReset();var depois=await __ppDados();
+      if(!podeVip()){var ant=window.__semInfo&&window.__semInfo.lib;var i=await carregarSemLib();marcarSemanas();if(i&&ant&&i.lib>ant)setTimeout(function(){showToast('Semana '+i.lib+' liberada!','&#128275;')},1500)}
+      if(antes&&antes.l===0&&depois&&depois.l>0)setTimeout(function(){ofertaTrial('registro')},2600);
+    }catch(e){}
+    return r};
+})();
 </script>
 </body>
 </html>

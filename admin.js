@@ -140,6 +140,12 @@ async function renderDashboard(){
     h+='<div class="card"><div class="ctitle">Período</div>'+perHtml()+
       '<div class="a2-note">Fora das métricas: '+A.excluidos_teste+' conta(s) de teste, '+A.excluidos_duplicados+' duplicada(s) e o admin. Todos os números desta tela saem de uma única fonte (função painel_admin).</div></div>';
 
+    (function(){var ns=n0(A.ns_semana),na=n0(A.ns_semana_ant),dv=ns-na,nov=n0(A.ns_novos),at=n0(A.ns_novos_ativados),tx=nov?Math.round(at/nov*100):0;
+      h+='<div class="card" style="border-color:var(--g)"><div class="ctitle" style="margin-bottom:4px">Métrica principal: alunos que treinaram nesta semana</div>'+
+        '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end"><div><div style="font-size:40px;font-weight:900;color:var(--g);line-height:1">'+int(ns)+'</div><div class="a2-note" style="margin:4px 0 0">registraram ao menos 1 treino nos últimos 7 dias · semana anterior: '+int(na)+' ('+(dv>=0?'+':'')+dv+')</div></div>'+
+        '<div><div style="font-size:26px;font-weight:800;color:'+(tx>=20?'var(--g)':'#f5b942')+';line-height:1">'+tx+'%</div><div class="a2-note" style="margin:4px 0 0">ativação: '+int(at)+' de '+int(nov)+' cadastros dos últimos 14 dias já registraram treino · meta 20%</div></div>'+
+        '<div><div style="font-size:26px;font-weight:800;line-height:1">'+int(A.trial_ativos)+'</div><div class="a2-note" style="margin:4px 0 0">em teste VIP de 7 dias agora</div></div></div>'+
+        '<div class="a2-note">Esta é a métrica que guia as decisões: quem registra treino volta, e quem volta assina. O Google Ads só deve ser ligado quando a ativação passar de 20%.</div></div>';})();
     h+='<div class="a2-sec">Aquisição e uso <span>no período</span></div><div class="a2-grid">'+
       kpi('cadastros',int(K.cadastros))+
       kpi('ativos',int(K.ativos),pct(K.ativos,A.alunos)+' da base de '+int(A.alunos))+
