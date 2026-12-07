@@ -2083,6 +2083,7 @@ async function __generateWorkoutRun(isAuto) {
       resetWorkoutDetailPosition();
       renderWorkout(workout);
       showToast(pickRandom(MOTIV_GERADO), '&#127881;');
+      try { setTimeout(planejarPrimeiroTreino, 1800); } catch (ePl) {}
     }
     updateQuotaInfo();
     loadWorkouts();
@@ -4615,6 +4616,42 @@ document.body.appendChild(b);
 function upd(){var a=document.querySelector('.screen.active');var id=a?a.id.replace('screen-',''):'';var ok=vip()&&ALVO[id]&&!(typeof adminViewMode!=='undefined'&&adminViewMode);b.style.display=ok?'inline-flex':'none';b.style.bottom=id==='home'?'calc(78px + env(safe-area-inset-bottom))':'calc(18px + env(safe-area-inset-bottom))'}
 var _s=show;show=function(id){var r=_s.apply(this,arguments);try{upd()}catch(e){}return r};
 setInterval(upd,3000);setTimeout(upd,1500);})();
+</script>
+
+<script>
+// Ativacao: depois do 1o treino gerado, o aluno escolhe o dia do primeiro treino (vira lembrete por e-mail e notificacao)
+async function planejarPrimeiroTreino(){
+  try{
+    if(!user||adminViewMode||document.getElementById('plan-ov'))return;
+    try{__ppReset()}catch(e){}
+    var d=await __ppDados(); if(!d||d.l>0)return;
+    var k='tbf_plan_'+user.id; try{if(localStorage.getItem(k))return}catch(e){}
+    var hoje=new Date(), f=function(n){var x=new Date(hoje.getTime()+n*864e5);return ymdLocal(x)};
+    var dn=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+    var d2=new Date(hoje.getTime()+2*864e5);
+    var ov=document.createElement('div'); ov.id='plan-ov';
+    ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:99990;display:flex;align-items:flex-end;justify-content:center;padding:12px';
+    ov.innerHTML='<div style="background:var(--card);border:1px solid var(--border);border-radius:16px;max-width:460px;width:100%;padding:20px;color:#f0f0f0">'+
+      '<div style="font-size:19px;font-weight:800;line-height:1.3">Seu treino está pronto. Quando vai ser o primeiro?</div>'+
+      '<div style="font-size:14px;color:var(--muted);margin:6px 0 14px;line-height:1.45">Quem marca o dia agora tem muito mais chance de começar. No dia, a gente te lembra e o treino abre direto no celular.</div>'+
+      '<button class="btn btn-p" data-d="'+f(0)+'">Hoje</button>'+
+      '<button class="btn" style="margin-top:8px" data-d="'+f(1)+'">Amanhã</button>'+
+      '<button class="btn" style="margin-top:8px" data-d="'+f(2)+'">'+dn[d2.getDay()].replace(/^./,function(c){return c.toUpperCase()})+'</button>'+
+      '<button class="btn" style="margin-top:8px" data-d="agora">Estou na academia agora</button>'+
+      '<button id="plan-no" style="margin-top:10px;background:none;border:0;color:var(--muted);font-size:14px;width:100%;cursor:pointer">Decido depois</button></div>';
+    document.body.appendChild(ov);
+    var fim=function(){ov.remove();try{oferecerInstalacao()}catch(e){}};
+    ov.querySelector('#plan-no').onclick=function(){try{localStorage.setItem(k,'depois')}catch(e){};ov.remove()};
+    ov.querySelectorAll('button[data-d]').forEach(function(b){b.onclick=async function(){
+      var v=b.getAttribute('data-d'); var dia=v==='agora'?f(0):v;
+      try{localStorage.setItem(k,dia)}catch(e){}
+      try{await sb.from('profiles').update({treino_planejado_em:dia}).eq('id',user.id)}catch(e){}
+      if(v==='agora'){ov.remove();showToast('Boa! Abra o primeiro dia e marque cada série conforme for fazendo.','&#128170;');try{var a=document.getElementById('day-tabs');if(a)a.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){};return}
+      showToast(v===f(0)?'Combinado: hoje. Marque cada série no app durante o treino.':'Combinado! No dia a gente te lembra.','&#128197;');
+      fim();
+    }});
+  }catch(e){}
+}
 </script>
 </body>
 </html>
