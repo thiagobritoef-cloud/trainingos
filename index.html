@@ -4783,6 +4783,44 @@ function irSemanaLib(){var i=window.__semInfo;if(!i)return;var tabs=document.que
     return r};
 })();
 </script>
+<script>
+/* ---- HEART: eventos de uso do modo série a série (dez/2026) ----
+   Grava em eventos_ux (criada por sql/heart.sql). Se a tabela não existir, falha em silêncio. */
+function uxEvento(tipo, dados) {
+  try {
+    if (!user || (profile && profile.is_admin)) return;
+    sb.from('eventos_ux').insert({ user_id: user.id, tipo: tipo, dados: dados || {} }).then(function () {}, function () {});
+  } catch (e) {}
+}
+(function () {
+  var _ini = window.iniciarExecucao, _fin = window.execFinalizar, _fec = window.execFechar;
+  if (typeof _ini === 'function') window.iniciarExecucao = function () {
+    var r = _ini.apply(this, arguments);
+    try { if (__ex) { __ex.__t0 = Date.now(); __ex.__fim = false; uxEvento('serie_inicio', { exercicios: __ex.items.length, semana: (__ex.wi || 0) + 1 }); } } catch (e) {}
+    return r;
+  };
+  if (typeof _fin === 'function') window.execFinalizar = function () {
+    try {
+      if (__ex && !__ex.__fim) {
+        __ex.__fim = true;
+        var plan = 0, feitas = 0;
+        __ex.items.forEach(function (x) { plan += x.n; feitas += Math.min(x.sets.length, x.n); });
+        uxEvento('serie_fim', { planejadas: plan, feitas: feitas, pct: plan ? Math.round(feitas / plan * 100) : 0, segundos: Math.round((Date.now() - (__ex.__t0 || Date.now())) / 1000) });
+      }
+    } catch (e) {}
+    return _fin.apply(this, arguments);
+  };
+  if (typeof _fec === 'function') window.execFechar = function () {
+    try {
+      if (__ex && !__ex.__fim) {
+        var feitas = 0; __ex.items.forEach(function (x) { feitas += x.sets.length; });
+        uxEvento('serie_abandono', { exercicio: __ex.i + 1, de: __ex.items.length, series_feitas: feitas });
+      }
+    } catch (e) {}
+    return _fec.apply(this, arguments);
+  };
+})();
+</script>
 </body>
 </html>
 
