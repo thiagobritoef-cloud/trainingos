@@ -43,7 +43,7 @@ var DEF = {
   em_risco:['Alunos em risco','Alunos em pelo menos um destes grupos: nunca acessou, cadastrou e não gerou treino, treino vencido, treino vencendo em até 7 dias, ou sem atividade há 7+ dias.'],
   vencimento:['Vencimento do treino','Data do último treino gerado + duração do treino (semanas × 7).'],
   sus:['SUS (usabilidade)','Questionário padrão de 10 frases, nota de 0 a 100. Acima de 68 é bom; acima de 80, excelente. Aparece 1 dia depois do 1º treino gerado.'],
-  heart:['HEART (Google)','Cinco sinais de qualidade do app: Happiness (satisfação, nota SUS), Engagement (dos alunos ativos no período, quantos registraram treino), Adoption (cadastros dos últimos 14 dias que já registraram treino), Retention (coorte mais recente com D30 completo que ainda tinha atividade no 30º dia) e Task success (sessões do modo série a série concluídas com 80%+ das séries, últimos 28 dias). Verde = meta atingida; as metas ficam em HEART_METAS no admin.js.'],
+  heart:['HEART (Google)','Cinco sinais de qualidade do app: Happiness (satisfação, nota SUS), Engagement (dos alunos ativos no período, quantos registraram treino), Adoption (cadastros dos últimos 14 dias que já registraram treino), Retention (coorte mais recente com alunos que já completaram 30 dias: quantos ainda tinham atividade no 30º dia) e Task success (sessões do modo série a série concluídas com 80%+ das séries, últimos 28 dias). Verde = meta atingida; as metas ficam em HEART_METAS no admin.js.'],
   sla:['SLA do suporte','Mensagens abertas há mais de 24 horas sem resposta ficam marcadas como atrasadas.']
 };
 function q(k){return '<button type="button" class="a2-q" data-def="'+k+'" aria-label="O que é '+esc(DEF[k]?DEF[k][0]:k)+'">?</button>';}
@@ -713,13 +713,13 @@ function heartHtml(A, K, C, U) {
     var H = U && U.n ? Number(U.media) : null;
     var E = n0(K.ativos) ? Math.round(n0(K.registraram) / n0(K.ativos) * 100) : null;
     var Ad = n0(A.ns_novos) ? Math.round(n0(A.ns_novos_ativados) / n0(A.ns_novos) * 100) : null;
-    var coorte = (C || []).filter(function (c) { return c.elig30; }).slice(-1)[0];
+    var coorte = (C || []).filter(function (c) { return n0(c.elig30) > 0; })[0]; // coortes vêm da mais nova para a mais antiga;
     var R = coorte ? Math.round(n0(coorte.d30) / n0(coorte.elig30) * 100) : null;
     return '<div class="card"><div class="ctitle">HEART ' + q('heart') + '</div><div class="a2-grid">' +
       heartCel('H', 'Satisfação (SUS)', H, '', HEART_METAS.H, U && U.n ? U.n + ' resposta(s)' : 'sem respostas') +
       heartCel('E', 'Engajamento', E, '%', HEART_METAS.E, int(K.registraram) + ' de ' + int(K.ativos) + ' ativos registraram') +
       heartCel('A', 'Adoção (ativação 14 dias)', Ad, '%', HEART_METAS.A, int(A.ns_novos_ativados) + ' de ' + int(A.ns_novos) + ' cadastros') +
-      heartCel('R', 'Retenção D30', R, '%', HEART_METAS.R, coorte ? 'coorte ' + esc(coorte.mes) : 'aguardando coorte com 30 dias') +
+      heartCel('R', 'Retenção D30', R, '%', HEART_METAS.R, coorte ? 'coorte ' + esc(coorte.mes) + ': ' + int(coorte.d30) + ' de ' + int(coorte.elig30) : 'aguardando coorte com 30 dias') +
       '<div id="heart-t">' + heartCel('T', 'Sucesso na tarefa', null, '%', HEART_METAS.T, 'carregando…') + '</div>' +
       '</div></div>';
   } catch (e) { return ''; }
