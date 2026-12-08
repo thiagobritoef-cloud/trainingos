@@ -462,6 +462,17 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
           </select>
         </div>
         <div class="fg">
+          <label>Tempo disponível por treino</label>
+          <select id="p-tempo">
+            <option value="30">30 minutos</option>
+            <option value="45">45 minutos</option>
+            <option value="60" selected>1 hora</option>
+            <option value="75">1h15</option>
+            <option value="90">1h30 ou mais</option>
+          </select>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px">O número de exercícios e de séries de cada dia é montado para caber nesse tempo.</div>
+        </div>
+        <div class="fg">
           <label>Duração do programa (semanas)</label>
           <select id="p-dur">
             <option value="4">4 semanas</option>
@@ -1482,6 +1493,7 @@ function fillProfileForm() { if (!profile) return; try { renderPlanoCard(); } ca
   setVal('p-goal', p.objetivo || 'Hipertrofia');
   setVal('p-goal-desc', p.objetivo_detalhado || '');
   setVal('p-dur', p.duracao || 4);
+  setVal('p-tempo', p.tempo_treino || 60);
   setVal('p-mat', p.materiais || ''); try{gateMat();}catch(e){}
   setVal('p-rest', p.restricoes || '');
 }
@@ -1518,6 +1530,7 @@ async function saveProfile() {
     objetivo: document.getElementById('p-goal').value,
     objetivo_detalhado: document.getElementById('p-goal-desc').value.trim(),
     duracao: parseInt(document.getElementById('p-dur').value) || 4,
+    tempo_treino: parseInt(document.getElementById('p-tempo').value) || 60,
     materiais: document.getElementById('p-mat').value.trim(),
     restricoes: document.getElementById('p-rest').value.trim(),
     updated_at: new Date().toISOString()
@@ -2029,6 +2042,7 @@ async function __generateWorkoutRun(isAuto) {
           objetivo: p.objetivo,
           objetivo_detalhado: p.objetivo_detalhado || '',
           duracao_semanas: p.duracao || 4,
+          tempo_treino_min: p.tempo_treino || 60,
           materiais: (podeVipPago() ? (p.materiais || 'Nenhum') : 'Academia completa'),
           restricoes: p.restricoes || 'Nenhuma'
         },
@@ -2287,6 +2301,7 @@ function renderDay(sessoes, di, wi) { window.__rdS = sessoes; window.__rdDi = di
       var series = ex.series || ex.sets || '-';
       var reps = ex.repeticoes || ex.reps || ex.repetitions || '-';
       var desc = ex.descanso || ex.intervalo || ex.rest || '-';
+      if (/drop/i.test(String(metodo)) && !/drop|reduz/i.test(String(reps))) reps = /3/.test(metodo) ? '10 → reduz ~20% → 15 → reduz ~20% → 12' : /2/.test(metodo) ? '10 → reduz ~20% → 10 → reduz ~20% → 10' : '10 → reduz ~20% → 10';
 
       html += '<tr class="' + (parceiro ? 'ex-row-top' : '') + '">' +
         '<td><div class="ex-name">' + name + '</div>' + sugestaoCarga(name, metodo, ultima, reps) +
@@ -2295,7 +2310,7 @@ function renderDay(sessoes, di, wi) { window.__rdS = sessoes; window.__rdDi = di
         '<td><div class="ex-method" style="text-decoration:underline;cursor:pointer" onclick="showMetodoInfo(decodeURIComponent(\'' + encodeURIComponent(metodo) + '\'))">' + metodo + '</div></td>' +
         '<td>' + series + '</td>' +
         '<td>' + reps + '</td>' +
-        '<td>' + desc + '</td>' +
+        '<td>' + (parceiro ? '<span style="color:var(--g);font-weight:700;white-space:nowrap">0 s</span><div style="font-size:11px;color:var(--muted);line-height:1.2">direto para o parceiro</div>' : desc) + '</td>' +
         '<td><input class="ex-load" type="text" inputmode="decimal" placeholder="' + (ultima.peso != null ? 'ult. ' + ultima.peso + ' kg' : 'kg') + '" value="' + saved + '" data-k="' + key + '" data-ex="' + encodeURIComponent(name) + '" data-wi="' + wi + '" data-di="' + di + '" data-foco="' + encodeURIComponent(foco) + '">' +
         '<input class="ex-mini" type="text" inputmode="numeric" placeholder="' + (ultima.reps != null ? 'ult. ' + ultima.reps : 'reps') + '" value="' + savedReps + '" data-k="' + key + '" data-field="reps">' +
         '<input class="ex-mini" type="text" inputmode="numeric" placeholder="' + (ultima.rpe != null ? 'ult. ' + ultima.rpe : 'RPE') + '" value="' + savedRpe + '" data-k="' + key + '" data-field="rpe">' +
@@ -2318,7 +2333,7 @@ function renderDay(sessoes, di, wi) { window.__rdS = sessoes; window.__rdDi = di
           '<td><div class="ex-method" style="text-decoration:underline;cursor:pointer" onclick="showMetodoInfo(decodeURIComponent(\'' + encodeURIComponent(metodo) + '\'))">' + metodo + '</div></td>' +
           '<td>' + seriesP + '</td>' +
           '<td>' + repsP + '</td>' +
-          '<td>' + desc + '</td>' +
+          '<td>' + desc + (desc && desc !== '-' ? '<div style="font-size:11px;color:var(--muted);line-height:1.2">depois do par</div>' : '') + '</td>' +
           '<td><input class="ex-load" type="text" inputmode="decimal" placeholder="kg" value="' + savedP + '" data-k="' + keyP + '" data-ex="' + encodeURIComponent(parceiro) + '" data-wi="' + wi + '" data-di="' + di + '" data-foco="' + encodeURIComponent(foco) + '">' +
           '<input class="ex-mini" type="text" inputmode="numeric" placeholder="reps" value="' + savedPReps + '" data-k="' + keyP + '" data-field="reps">' +
           '<input class="ex-mini" type="text" inputmode="numeric" placeholder="RPE" value="' + savedPRpe + '" data-k="' + keyP + '" data-field="rpe">' +
@@ -2748,6 +2763,7 @@ async function adminGerarNovoTreino() {
           objetivo: p.objetivo,
           objetivo_detalhado: p.objetivo_detalhado || '',
           duracao_semanas: p.duracao || 4,
+          tempo_treino_min: p.tempo_treino || 60,
           materiais: (podeVipPago() ? (p.materiais || 'Nenhum') : 'Academia completa'),
           restricoes: p.restricoes || 'Nenhuma'
         },
@@ -2819,6 +2835,7 @@ async function pedirAjuste() {
         objetivo: p.objetivo,
         objetivo_detalhado: p.objetivo_detalhado || '',
         duracao_semanas: p.duracao || 4,
+          tempo_treino_min: p.tempo_treino || 60,
         materiais: (podeVipPago() ? (p.materiais || 'Nenhum') : 'Academia completa'),
         restricoes: p.restricoes || 'Nenhuma'
       },
@@ -2912,6 +2929,7 @@ async function fazerMudancasTreino() {
         objetivo: p.objetivo,
         objetivo_detalhado: p.objetivo_detalhado || '',
         duracao_semanas: p.duracao || 4,
+          tempo_treino_min: p.tempo_treino || 60,
         materiais: (podeVipPago() ? (p.materiais || 'Nenhum') : 'Academia completa'),
         restricoes: p.restricoes || 'Nenhuma'
       },
