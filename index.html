@@ -384,6 +384,8 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
     <div id="auth-form-fields">
     <div id="auth-msg"></div>
     <div class="fg" id="a-nome-row" style="display:none"><label>Nome e sobrenome</label><input type="text" id="a-nome" placeholder="Ex.: Ana Souza" autocomplete="name"></div>
+<div class="fg" id="a-cidade-row" style="display:none"><label>Cidade (opcional)</label><input type="text" id="a-cidade" placeholder="Ex.: Curitiba" autocomplete="address-level2" maxlength="80"></div>
+<div class="fg" id="a-sexo-row" style="display:none"><label>Sexo (opcional)</label><select id="a-sexo"><option>Masculino</option><option>Feminino</option><option value="Não informar" selected>Não informar</option></select></div>
     <div class="fg"><label>Email</label><input type="email" id="a-email" placeholder="seu@email.com" autocomplete="email"></div>
     <div class="fg"><label>Senha</label><input type="password" id="a-pass" placeholder="Mínimo 6 caracteres" onkeydown="if(event.key==='Enter')doAuth()"></div>
     <div id="a-terms-row" style="display:none;margin:2px 0 12px;font-size:12px;color:var(--muted);line-height:1.45"><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="a-terms" style="margin-top:2px"><span>Tenho 18 anos ou mais e li e aceito os <a href="termos.html" target="_blank" style="color:var(--g);font-weight:700">Termos de Uso</a> (incluindo cobran&ccedil;a e cancelamento) e a <a href="privacidade.html" target="_blank" style="color:var(--g);font-weight:700">Pol&iacute;tica de Privacidade</a>.</span></label></div>
@@ -1177,7 +1179,7 @@ function show(id) {
   var screens = document.querySelectorAll('.screen');
   for (var i = 0; i < screens.length; i++) screens[i].classList.remove('active');
   document.getElementById('screen-' + id).classList.add('active'); if(id==='suporte'){try{tobiInit()}catch(e){}}
-  if (id === 'profile') { try { var __pn = document.getElementById('p-name'); var __sn = localStorage.getItem('tos_nome'); if (__pn && !__pn.value && __sn) __pn.value = __sn; } catch (e) {} }
+  if (id === 'profile') { try { var __pn = document.getElementById('p-name'); var __sn = localStorage.getItem('tos_nome'); if (__pn && !__pn.value && __sn) __pn.value = __sn; } catch (e) {} try { prefillCadastro(); } catch (e) {} }
   if (id === 'home') { try { renderPrimeirosPassos(); renderCutucada(); } catch (e) {} } try { navAtualiza(id); } catch (e) {}
   window.scrollTo(0, 0);
 }
@@ -1333,6 +1335,7 @@ function authTab(mode) {
   authMode = mode;
   var trw = document.getElementById('a-terms-row'); if (trw) trw.style.display = (mode === 'up') ? 'block' : 'none';
   var anr = document.getElementById('a-nome-row'); if (anr) anr.style.display = (mode === 'up') ? '' : 'none';
+['a-cidade-row', 'a-sexo-row'].forEach(function (i) { var e = document.getElementById(i); if (e) e.style.display = (mode === 'up') ? '' : 'none'; });
   document.getElementById('tab-in').classList.toggle('active', mode === 'in');
   document.getElementById('tab-up').classList.toggle('active', mode === 'up');
   var tabPlanos = document.getElementById('tab-planos');
@@ -1365,7 +1368,7 @@ async function doAuth() {
   var email = document.getElementById('a-email').value.trim();
   var pass = document.getElementById('a-pass').value;
   if (!email || !pass) { showMsg('auth-msg', 'Preencha e-mail e senha para continuar.'); return; }
-  if (authMode === 'up') { try { var __nm = (document.getElementById('a-nome') || {}).value; if (__nm && __nm.trim()) localStorage.setItem('tos_nome', __nm.trim()); } catch (e) {} if (pass.length < 6) { showMsg('auth-msg', 'A senha precisa ter pelo menos 6 caracteres.'); return; } }
+  if (authMode === 'up') { try { var __nm = (document.getElementById('a-nome') || {}).value; if (__nm && __nm.trim()) localStorage.setItem('tos_nome', __nm.trim()); var __ci = ((document.getElementById('a-cidade') || {}).value || '').trim(); var __sx = (document.getElementById('a-sexo') || {}).value || ''; if (__ci) localStorage.setItem('tos_cidade', __ci); if (__sx) localStorage.setItem('tos_sexo', __sx); } catch (e) {} if (pass.length < 6) { showMsg('auth-msg', 'A senha precisa ter pelo menos 6 caracteres.'); return; } }
 
   var btn = document.getElementById('auth-btn');
   btn.disabled = true;
@@ -1375,7 +1378,7 @@ async function doAuth() {
   try {
     var res;
     if (authMode === 'up') {
-      res = await sb.auth.signUp({ email: email, password: pass });
+      res = await sb.auth.signUp({ email: email, password: pass, options: { data: { nome: ((document.getElementById('a-nome') || {}).value || '').trim(), cidade: ((document.getElementById('a-cidade') || {}).value || '').trim().slice(0, 80), sexo: (document.getElementById('a-sexo') || {}).value || 'Não informar' } } });
     } else {
       res = await sb.auth.signInWithPassword({ email: email, password: pass });
     }
@@ -4144,6 +4147,15 @@ var pts = pontos.map(function (p) { return { x: String(p.data).slice(0, 10), y: 
 return __lineSvg(pts, 'kg') + '<div style="font-size:16px;color:var(--muted);margin-top:4px">' + deltaTxt + '</div>';
 }
 (function () { try { if (document.querySelector('main')) return; var tela = document.querySelector('.screen'); if (!tela) return; var m = document.createElement('main'); m.id = 'app-main'; tela.parentNode.insertBefore(m, tela); Array.prototype.slice.call(document.querySelectorAll('body > .screen')).forEach(function (x) { m.appendChild(x); }); } catch (e) {} })();
+function prefillCadastro() {
+try {
+var md = (user && user.user_metadata) || {};
+var c = document.getElementById('p-city');
+if (c && !c.value) { var cv = localStorage.getItem('tos_cidade') || md.cidade; if (cv) c.value = cv; }
+var s = document.getElementById('p-sex');
+if (s && !profile) { s.value = localStorage.getItem('tos_sexo') || md.sexo || 'Não informar'; }
+} catch (e) {}
+}
 /* acentos na tela Dicas (somente texto exibido) */
 (function(){
 var M={combinacao:'combina\u00e7\u00e3o',exercicios:'exerc\u00edcios',exercicio:'exerc\u00edcio',musculo:'m\u00fasculo',sinergicos:'sin\u00e9rgicos',biceps:'b\u00edceps',triceps:'tr\u00edceps',intermediario:'intermedi\u00e1rio',intermediaria:'intermedi\u00e1ria',tres:'tr\u00eas',sequencia:'sequ\u00eancia',aerobia:'aer\u00f3bia',varios:'v\u00e1rios',sedentario:'sedent\u00e1rio',metabolica:'metab\u00f3lica',metabolico:'metab\u00f3lico',inicio:'in\u00edcio',mantem:'mant\u00e9m',maxima:'m\u00e1xima',maximo:'m\u00e1ximo',faca:'fa\u00e7a',ate:'at\u00e9',estimulos:'est\u00edmulos',estimulo:'est\u00edmulo',avancado:'avan\u00e7ado',alem:'al\u00e9m',serie:'s\u00e9rie',series:'s\u00e9ries',dinamica:'din\u00e2mica',proximo:'pr\u00f3ximo',padroes:'padr\u00f5es',bracos:'bra\u00e7os',gluteo:'gl\u00fateo',classico:'cl\u00e1ssico',classica:'cl\u00e1ssica',critico:'cr\u00edtico',padrao:'padr\u00e3o',sab:'S\u00e1b',otimo:'\u00f3timo',pelvica:'p\u00e9lvica',videos:'v\u00eddeos',video:'v\u00eddeo',botao:'bot\u00e3o',esforco:'esfor\u00e7o',grafico:'gr\u00e1fico',numero:'n\u00famero',voce:'voc\u00ea',metodo:'m\u00e9todo',metodos:'m\u00e9todos',forca:'for\u00e7a',tecnicas:'t\u00e9cnicas',tecnica:'t\u00e9cnica',potencia:'pot\u00eancia',glossario:'gloss\u00e1rio',nao:'n\u00e3o',sao:'s\u00e3o',mao:'m\u00e3o',pos:'p\u00f3s',ultimas:'\u00faltimas',ultima:'\u00faltima',ultimo:'\u00faltimo',proxima:'pr\u00f3xima',tambem:'tamb\u00e9m',medio:'m\u00e9dio',media:'m\u00e9dia',frequencia:'frequ\u00eancia',cadencia:'cad\u00eancia',excentrica:'exc\u00eantrica',concentrica:'conc\u00eantrica',isometrica:'isom\u00e9trica',abdomen:'abd\u00f4men',possivel:'poss\u00edvel',exaustao:'exaust\u00e3o'};
