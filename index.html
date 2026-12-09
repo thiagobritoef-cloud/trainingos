@@ -422,11 +422,13 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
           <select id="p-sex">
             <option>Masculino</option>
             <option>Feminino</option>
+            <option value="Não informar">Não informar</option>
           </select>
         </div>
         <div class="fg"><label>Idade</label><input type="number" id="p-age" placeholder="anos" min="10" max="100"></div>
       </div>
-      <div class="fg"><label>Data de nascimento (opcional)</label><input type="date" id="p-birth"></div>
+      <div class="fg"><label>Cidade</label><input type="text" id="p-city" placeholder="Ex.: Curitiba" autocomplete="address-level2" maxlength="80"></div>
+<div class="fg"><label>Data de nascimento (opcional)</label><input type="date" id="p-birth"></div>
       <div class="frow">
         <div class="fg"><label>Peso (kg)</label><input type="number" id="p-weight" placeholder="kg" step="0.1"></div>
         <div class="fg"><label>Altura (cm)</label><input type="number" id="p-height" placeholder="cm"></div>
@@ -1482,7 +1484,8 @@ async function loadProfile() {
 function fillProfileForm() { if (!profile) return; try { renderPlanoCard(); } catch (e) {}
   var p = profile;
   setVal('p-name', p.nome || '');
-  setVal('p-sex', p.sexo || 'Masculino');
+  setVal('p-sex', p.sexo || 'Não informar');
+setVal('p-city', p.cidade || '');
   setVal('p-age', p.idade || '');
   setVal('p-birth', p.data_nascimento || '');
   setVal('p-weight', p.peso || '');
@@ -1516,6 +1519,7 @@ async function saveProfile() {
     id: user.id,
     nome: document.getElementById('p-name').value.trim(),
     sexo: document.getElementById('p-sex').value,
+cidade: ((document.getElementById('p-city') || {}).value || '').trim().slice(0, 80) || null,
     idade: parseInt(document.getElementById('p-age').value) || null,
     data_nascimento: (document.getElementById('p-birth') && document.getElementById('p-birth').value) || null,
     peso: parseFloat(document.getElementById('p-weight').value) || null,
@@ -4191,7 +4195,7 @@ execFinalizar=function(){try{var E=__ex;var area=document.getElementById('ex-are
 
 /* admin: ver cadastro e origem do aluno */
 (function(){
-var LBL={nome:'Nome',email:'E-mail',plano:'Plano',plano_treino:'Plano de treino',objetivo:'Objetivo',nivel:'N&iacute;vel',data_nascimento:'Nascimento',telefone:'Telefone',whatsapp:'WhatsApp',sexo:'Sexo',peso:'Peso',altura:'Altura',materiais:'Materiais',equipamentos:'Equipamentos',duracao_semanas:'Dura&ccedil;&atilde;o do treino (sem.)',dias_semana:'Dias por semana',lesoes:'Les&otilde;es / restri&ccedil;&otilde;es',created_at:'Cadastro em',last_seen_at:'&Uacute;ltimo acesso',bloqueado:'Bloqueado'};
+var LBL={nome:'Nome',email:'E-mail',plano:'Plano',plano_treino:'Plano de treino',objetivo:'Objetivo',nivel:'N&iacute;vel',data_nascimento:'Nascimento',telefone:'Telefone',whatsapp:'WhatsApp',sexo:'Sexo',cidade:'Cidade',idade:'Idade',peso:'Peso',altura:'Altura',materiais:'Materiais',equipamentos:'Equipamentos',duracao_semanas:'Dura&ccedil;&atilde;o do treino (sem.)',dias_semana:'Dias por semana',lesoes:'Les&otilde;es / restri&ccedil;&otilde;es',created_at:'Cadastro em',last_seen_at:'&Uacute;ltimo acesso',bloqueado:'Bloqueado'};
 var SKIP=/(^id$|_id$|token|stripe|password|senha|push|is_admin|updated_at|tutorial|aceite|termos_|^avatar)/i;
 function fd(s){try{var x=new Date(s);if(isNaN(x))return null;return x.toLocaleDateString('pt-BR')+' '+x.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}catch(e){return null}}
 function val(k,v){if(v===true)return 'Sim';if(v===false)return 'N&atilde;o';if(Array.isArray(v))return _escHtml(v.join(', '));if(typeof v==='object')return _escHtml(JSON.stringify(v));if(/(_at|nascimento)$/.test(k)&&typeof v==='string'){var f=k==='data_nascimento'?(new Date(v+'T12:00:00').toLocaleDateString('pt-BR')):fd(v);if(f&&f!=='Invalid Date')return f}return _escHtml(String(v))}
