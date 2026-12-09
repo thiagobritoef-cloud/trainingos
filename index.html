@@ -4268,13 +4268,15 @@ var oC=admCardHtml;admCardHtml=function(a){var h=oC(a);try{if(!admData.origemOk)
   function fdt(s){ try{ return new Date(s).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
   async function refreshN(){
     try{
-      var r = await sb.from('pagamentos').select('id',{count:'exact',head:true}).neq('tipo','pago').eq('status','aberto');
-      __pagN = r.count || 0;
+      var S = await probResumo();
+      __pagN = S ? Number(S.abertos||0) : 0;
       var t = document.querySelector('#admin-main-tabs .tab[data-atab="pagamentos"]');
       if (t) t.firstChild.textContent = 'Pagamentos' + (__pagN>0 ? ' (' + __pagN + ')' : '');
     }catch(e){}
   }
-  async function iaResumo(){ try{ var r = await sb.from('uso_ia').select('created_at,custo_brl').gte('created_at', new Date(Date.now()-30*864e5).toISOString()).limit(5000); var d=r.data||[]; var tot=d.reduce(function(a,x){return a+Number(x.custo_brl||0);},0); return {n:d.length,tot:tot,med:d.length?tot/d.length:0}; }catch(e){ return {n:0,tot:0,med:0}; } }
+  // Mesma fonte do Dashboard: painel_admin('negocio') no período padrão (hoje e os 29 dias anteriores, horário de Brasília)
+  async function iaResumo(){ try{ var r = await sb.rpc('painel_admin', { acao: 'negocio', p: {} }); if (r.error) throw r.error; var K = (r.data && r.data.periodo_kpis) || {}; var n = Number(K.treinos_gerados||0), tot = Number(K.custo_ia||0), ger = Number(K.custo_ia_geracao||0); return {n:n,tot:tot,ger:ger,med:n?ger/n:0,receita:Number(K.receita||0),ok:true}; }catch(e){ return {n:0,tot:0,ger:0,med:0,receita:0,ok:false}; } }
+  async function probResumo(){ try{ var r = await sb.rpc('painel_admin', { acao: 'recuperacao', p: {} }); if (r.error) throw r.error; return (r.data && r.data.resumo) || null; }catch(e){ return null; } }
   function r2(n){ return Number(n||0).toFixed(2).replace('.',','); }
   async function renderPag(){
     var pv = document.getElementById('pag-view'); if(!pv) return;
@@ -4294,20 +4296,20 @@ var oC=admCardHtml;admCardHtml=function(a){var h=oC(a);try{if(!admData.origemOk)
       });
       var pagos = rows.filter(function(p){return p.tipo==='pago';});
       var soma = pagos.reduce(function(a,p){return a+(p.valor_centavos||0);},0);
-      var nProb = rows.filter(function(p){return p.tipo!=='pago' && p.status==='aberto';}).length;
-      var ia = await iaResumo(); var pend = rows.filter(function(p){return p.tipo==='recusa'&&p.status==='aberto'&&p.email&&!p.email_enviado_em;});
-      var rec30 = pagos.filter(function(p){return new Date(p.created_at).getTime() >= Date.now()-30*864e5;}).reduce(function(a,p){return a+(p.valor_centavos||0);},0)/100;
-      var chips = [['problemas','Problemas ('+nProb+')'],['recuperados','Recuperados'],['pagos','Pagos'],['cancelamentos','Cancelamentos'],['todos','Todos']].map(function(c){
+      var nProbLista = rows.filter(function(p){return p.tipo!=='pago' && p.status==='aberto';}).length;
+      var ia = await iaResumo(); var SR = await probResumo(); var nProb = SR ? Number(SR.abertos||0) : nProbLista; var nProbTeste = SR ? Number(SR.abertos_teste||0) : 0; var pend = rows.filter(function(p){return p.tipo==='recusa'&&p.status==='aberto'&&p.email&&!p.email_enviado_em;});
+      var rec30 = ia.ok ? ia.receita : pagos.filter(function(p){return new Date(p.created_at).getTime() >= Date.now()-30*864e5;}).reduce(function(a,p){return a+(p.valor_centavos||0);},0)/100;
+      var chips = [['problemas','Problemas ('+(nProb+nProbTeste)+')'],['recuperados','Recuperados'],['pagos','Pagos'],['cancelamentos','Cancelamentos'],['todos','Todos']].map(function(c){
         return '<button class="pg-chip'+(c[0]===__pagF?' on':'')+'" data-f="'+c[0]+'">'+c[1]+'</button>';
       }).join('');
       var html = '<div class="card"><div class="ctitle">Pagamentos</div>'
-        + '<div style="font-size:14px;color:var(--muted);margin-bottom:10px">'+pagos.length+' pagos registrados · '+brl(soma)+' · '+nProb+' problema(s) em aberto</div>'
+        + '<div style="font-size:14px;color:var(--muted);margin-bottom:10px">'+pagos.length+' pagos registrados · '+brl(soma)+' · '+nProb+' problema(s) em aberto'+(nProbTeste?' (+'+nProbTeste+' de conta de teste)':'')+'</div>'
         + '<div class="pg-chips">'+chips+'</div>'
         + '<div class="pg-act"><button class="pg-btn" id="pg-sync">Sincronizar com Stripe</button>'+(pend.length?'<button class="pg-btn" id="pg-bulk">Enviar recuperação para pendentes ('+pend.length+')</button>':'')+'</div></div>'
         + '<div class="card"><div class="ctitle">Custo da IA (30 dias)</div>'
-        + '<div class="pg-sub">'+ia.n+' treinos gerados · total R$ '+r2(ia.tot)+' · média R$ '+Number(ia.med).toFixed(3).replace('.',',')+' por treino</div>'
+        + '<div class="pg-sub">'+ia.n+' treinos gerados por alunos · custo total R$ '+r2(ia.tot)+' (R$ '+r2(ia.ger)+' na geração de treinos, o resto no Tobi) · média R$ '+Number(ia.med).toFixed(3).replace('.',',')+' por treino</div>'
         + '<div class="pg-sub">Receita 30 dias: R$ '+r2(rec30)+(rec30>0?' · IA consome '+(ia.tot/rec30*100).toFixed(1).replace('.',',')+'% da receita':'')+'</div>'
-        + '<div class="pg-sub">Estimativa: Haiku 4.5 (US$ 1 entrada / US$ 5 saída por milhão de tokens), dólar a R$ 5,50. Registro começa em 09/11/2026.</div></div>';
+        + '<div class="pg-sub">Estimativa: Haiku 4.5 (US$ 1 entrada / US$ 5 saída por milhão de tokens), dólar a R$ 5,50. Mesmo período e mesma fonte do Dashboard (hoje e os 29 dias anteriores).</div></div>';
       if (!shown.length) html += '<div class="card" style="color:var(--muted)">Nada por aqui.</div>';
       shown.forEach(function(p){
         var prob = p.tipo!=='pago' && p.tipo!=='cancelamento';
@@ -4678,7 +4680,7 @@ if(!profile.is_admin&&typeof podeVip==='function'&&!podeVip()&&typeof assinarPla
 if(n>600)clearInterval(it);},1000);})();
 </script>
 <script>
-(function(){var _g=goAdmin,carregado=null;function carregar(){if(window.__adm2)return Promise.resolve();if(!carregado)carregado=new Promise(function(res){var s=document.createElement('script');s.src='admin.js?v=20261207a';s.onload=res;s.onerror=res;document.head.appendChild(s)});return carregado}goAdmin=async function(){if(!isAdmin)return;await carregar();var r=await _g.apply(this,arguments);try{switchAdminView(adminTab)}catch(e){}return r}})();
+(function(){var _g=goAdmin,carregado=null;function carregar(){if(window.__adm2)return Promise.resolve();if(!carregado)carregado=new Promise(function(res){var s=document.createElement('script');s.src='admin.js?v=20261209a';s.onload=res;s.onerror=res;document.head.appendChild(s)});return carregado}goAdmin=async function(){if(!isAdmin)return;await carregar();var r=await _g.apply(this,arguments);try{switchAdminView(adminTab)}catch(e){}return r}})();
 </script>
 <script>
 (function(){var ALVO={home:1,profile:1,resultados:1,evolucao:1,novidades:1,workout:1,dicas:1};

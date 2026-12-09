@@ -581,7 +581,8 @@ async function renderPagHdr(){
 /* =================== RECUPERAÇÃO AUTOMÁTICA =================== */
 var REC={filtro:'abertos',testes:false,dados:null};
 var RST={aguardando:['Aguardando','warn'],em_regua:['Em régua','warn'],recuperado:['Recuperado','ok'],encerrado:['Encerrado sem conversão','mute'],nao_identificado:['Não identificado','bad'],erro:['Erro','bad'],cancelado:['Cancelado','mute']};
-var RTP={abandono:'Abandono',recusa:'Recusa',recorrente:'Recorrente',radar:'Bloqueio Radar'};
+var RTP={abandono:'Abandono',recusa:'Recusa',recorrente:'Recorrente',radar:'Bloqueio Radar',bloqueio_radar:'Bloqueio Radar',disputa:'Disputa',fraude:'Alerta de fraude'};
+RST.anterior=['Aberto (anterior à régua)','bad'];
 async function renderRecuperacao(){
   var el=document.getElementById('a2-rec'); if(!el)return;
   el.innerHTML=loading();
@@ -589,13 +590,16 @@ async function renderRecuperacao(){
 }
 function desenharRec(){
   var el=document.getElementById('a2-rec'); if(!el||!REC.dados)return;
-  var S=REC.dados.resumo||{},C=REC.dados.casos||[],E=REC.dados.eventos_erro||[];
-  var abertos={aguardando:1,em_regua:1,nao_identificado:1,erro:1};
-  var l=C.filter(function(c){if(!REC.testes&&c.teste)return false;if(REC.filtro==='abertos')return abertos[c.status];if(REC.filtro==='recuperados')return c.status==='recuperado';if(REC.filtro==='hoje')return String(c.aberto_em).slice(0,10)===hoje();return true;});
+  var S=REC.dados.resumo||{},E=REC.dados.eventos_erro||[];
+  /* Uma lista só: casos da régua automática + problemas registrados antes dela (tabela pagamentos). Os mesmos números alimentam o card e o filtro. */
+  var C=(REC.dados.casos||[]).concat((REC.dados.anteriores||[]).map(function(x){return {id:null,anterior:true,tipo:x.tipo,status:x.status==='recuperado'?'recuperado':'anterior',teste:!!x.teste,nome:x.nome,email:x.email,valor:x.valor,motivo:(x.motivo||'')+(x.tentativas>1?' · '+x.tentativas+' tentativas':''),aberto_em:x.aberto_em,recuperado_em:x.recuperado_em,lista:[]};})).sort(function(a,b){return String(b.aberto_em).localeCompare(String(a.aberto_em));});
+  var abertos={aguardando:1,em_regua:1,nao_identificado:1,erro:1,anterior:1};
+  var naPer=function(c){var d=String(c.recuperado_em||'').slice(0,10),pp=perParams();return d&&(!pp.ini||d>=pp.ini)&&(!pp.fim||d<=pp.fim);};
+  var l=C.filter(function(c){if(!REC.testes&&c.teste)return false;if(REC.filtro==='abertos')return abertos[c.status];if(REC.filtro==='recuperados')return c.status==='recuperado'&&naPer(c);if(REC.filtro==='hoje')return String(c.aberto_em).slice(0,10)===hoje();return true;});
   var h='<div class="card"><div class="ctitle">Recuperação automática de pagamentos</div><div class="a2-grid">'+
-    '<div class="a2-kpi"><div class="a2-kl">Casos abertos</div><div class="a2-kv">'+int(S.abertos)+'</div><div class="a2-ks">'+int(S.abertos_hoje)+' aberto(s) hoje</div></div>'+
+    '<div class="a2-kpi"><div class="a2-kl">Casos abertos</div><div class="a2-kv">'+int(S.abertos)+'</div><div class="a2-ks">'+int(S.abertos_regua)+' na régua · '+int(S.abertos_anteriores)+' anterior(es) à régua'+(S.abertos_teste?' · +'+int(S.abertos_teste)+' de conta de teste fora da conta':'')+' · '+int(S.abertos_hoje)+' hoje</div></div>'+
     '<div class="a2-kpi"><div class="a2-kl">Recuperados no período</div><div class="a2-kv">'+int(S.recuperados)+'</div><div class="a2-ks">'+brl(S.valor_recuperado)+' recuperados</div></div>'+
-    '<div class="a2-kpi"><div class="a2-kl">Tempo até recuperar</div><div class="a2-kv">'+(S.tempo_medio_h==null?'—':String(S.tempo_medio_h).replace('.',',')+' h')+'</div><div class="a2-ks">média no período</div></div>'+
+    '<div class="a2-kpi"><div class="a2-kl">Tempo até recuperar</div><div class="a2-kv">'+(S.tempo_medio_h==null?'—':(Number(S.tempo_medio_h)<1?'menos de 1 h':String(S.tempo_medio_h).replace('.',',')+' h'))+'</div><div class="a2-ks">média no período</div></div>'+
     '<div class="a2-kpi'+(S.eventos_erro?' a2-alert':'')+'"><div class="a2-kl">Eventos com erro</div><div class="a2-kv">'+int(S.eventos_erro)+'</div><div class="a2-ks">último evento: '+(S.ultimo_evento?dhBR(S.ultimo_evento):'nenhum ainda')+'</div></div></div>'+
     '<div class="a2-note">Abandono: e-mail 1 cerca de 15 a 20 min depois de um checkout sem pagamento. Recusa: na hora. Depois, lembretes com 24h e 72h, só entre 8h e 21h. A régua para sozinha quando o pagamento é confirmado, a assinatura é encerrada ou a pessoa pede para não receber.</div>'+
     '<div class="a2-views">'+[['abertos','Abertos'],['hoje','Abertos hoje'],['recuperados','Recuperados'],['todos','Todos']].map(function(f){return '<button class="a2-chip'+(REC.filtro===f[0]?' on':'')+'" data-rf="'+f[0]+'">'+f[1]+'</button>';}).join('')+'</div>'+
@@ -610,7 +614,7 @@ function desenharRec(){
     h+='<tr><td data-l="Aberto em">'+dhBR(c.aberto_em)+'</td><td data-l="Aluno"><b>'+esc(c.nome||'(sem nome)')+'</b>'+(c.teste?' <span class="al-b mute">HOMOLOGAÇÃO</span>':'')+'<div class="a2-mail">'+esc(c.email||'sem e-mail')+'</div></td>'+
       '<td data-l="Tipo">'+esc(RTP[c.tipo]||c.tipo)+(c.motivo?'<div class="a2-sm">'+esc(String(c.motivo).slice(0,90))+'</div>':'')+'</td><td data-l="Valor">'+(c.valor?brl(c.valor):'—')+'</td>'+
       '<td data-l="Status"><span class="al-b '+st[1]+'">'+st[0]+'</span>'+(dur!=null?'<div class="a2-sm">em '+String(dur).replace('.',',')+' h</div>':'')+(c.proximo&&c.status==='em_regua'?'<div class="a2-sm">próximo: '+dhBR(c.proximo)+'</div>':'')+(c.obs&&(c.status==='nao_identificado'||c.status==='erro')?'<div class="a2-sm">'+esc(c.obs)+'</div><div class="a2-sm">Stripe: '+esc(c.stripe_ref||'')+' '+esc(c.stripe_customer||'')+'</div>':'')+'</td>'+
-      '<td data-l="E-mails" class="a2-sm">'+(env||'—')+'</td><td>'+(abertos[c.status]?'<button class="a2-btn a2-ghost" data-renc="'+c.id+'">Encerrar</button>':'')+'</td></tr>';
+      '<td data-l="E-mails" class="a2-sm">'+(env||(c.anterior?'registrado antes da régua automática (06/12)':'—'))+'</td><td>'+(abertos[c.status]&&c.id?'<button class="a2-btn a2-ghost" data-renc="'+c.id+'">Encerrar</button>':'')+'</td></tr>';
   });
   h+='</tbody></table></div></div>';
   el.innerHTML=h;
