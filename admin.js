@@ -30,7 +30,7 @@ var DEF = {
   novos_pagantes:['Novos pagantes','Alunos cujo PRIMEIRO pagamento confirmado caiu no período.'],
   churn:['Churn (cancelamento)','Assinaturas pagas canceladas no período ÷ (assinantes pagos no início do período + novos pagantes do período). Cortesias não entram.'],
   mrr:['MRR (receita mensal recorrente)','Soma do valor mensal das assinaturas Stripe ATIVAS com valor acima de zero. Não inclui cortesia nem cancelados. É quanto entra por mês se ninguém cancelar; não é o que foi pago no período (isso é a Receita).'],
-  receita:['Receita do período','Pagamentos confirmados na Stripe (pagos ou recuperados) dentro do período, menos estornos.'],
+  receita:['Receita líquida do período','Pagamentos confirmados na Stripe (pagos ou recuperados) dentro do período, já descontados os estornos do mesmo período. Por isso pode ficar menor que a soma dos pagamentos.'],
   pagantes_ativos:['Pagantes ativos','Assinaturas Stripe ativas com valor acima de zero (é o número que compõe o MRR).'],
   vip_plano:['VIP no app','Alunos com plano VIP liberado no app hoje. Inclui pagantes, cortesias e quem cancelou mas ainda está no período pago. Por isso é maior que "Pagantes ativos".'],
   cortesia:['Cortesias','VIP liberado sem cobrança (valor R$ 0).'],
