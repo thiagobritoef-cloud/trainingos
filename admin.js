@@ -260,6 +260,8 @@ try{var sv=JSON.parse(localStorage.getItem('tos_a2_al')||'null');if(sv){AL.por=s
 function salvaAL(){try{localStorage.setItem('tos_a2_al',JSON.stringify({por:AL.por,ord:AL.ord,dir:AL.dir}));}catch(e){}}
 function valido(a){return !a.admin&&!a.teste&&!a.duplicada_de;}
 function emRisco(a){return (a.segmentos||[]).length>0&&!a.bloqueado;}
+function emRiscoVip(a){return emRisco(a)&&a.plano==='vip';}
+function emRiscoFree(a){return emRisco(a)&&a.plano!=='vip';}
 async function carregarAlunos(forcar){
   if(AL.dados&&!forcar)return AL.dados;
   if(AL.carregando)return AL.carregando;
@@ -271,7 +273,8 @@ function filtrar(){
   return (AL.dados||[]).filter(function(a){
     if(a.admin)return false;
     if(!AL.ocultos&&!valido(a))return false;
-    if(AL.view==='risco'&&!emRisco(a))return false;
+    if(AL.view==='risco'&&!emRiscoVip(a))return false;
+if(AL.view==='risco_free'&&!emRiscoFree(a))return false;
     if(AL.view==='ativos'&&!(a.dias_inativo!=null&&a.dias_inativo<=6))return false;
     if(AL.view==='bloqueados'&&!a.bloqueado)return false;
     if(AL.seg&&(a.segmentos||[]).indexOf(AL.seg)<0)return false;
@@ -293,7 +296,7 @@ function renderResumo(){
   el.innerHTML='<div class="al-tiles">'+
     t('todos',v.length,'Alunos','', '')+
     t('ativos',v.filter(function(a){return a.dias_inativo!=null&&a.dias_inativo<=6;}).length,'Ativos (7 dias)','ok','ativos')+
-    t('risco',v.filter(emRisco).length,'Em risco','warn','em_risco')+
+    t('risco',v.filter(emRiscoVip).length,'VIP em risco','warn','em_risco')+t('risco_free',v.filter(emRiscoFree).length,'Free inativos','mute','em_risco')+
     t('bloqueados',v.filter(function(a){return a.bloqueado;}).length,'Bloqueados','bad','')+'</div>';
   el.querySelectorAll('[data-view]').forEach(function(x){x.onclick=function(e){if(e.target.closest('.a2-q'))return;AL.view=x.dataset.view;AL.seg='';AL.pag=1;if(adminTab!=='alunos'){adminTab='alunos';try{localStorage.setItem('tos_atab','alunos');renderAdminTabs();}catch(_){}switchAdminView('alunos');}renderAlunos();};});
 }
@@ -304,7 +307,7 @@ async function renderAlunos(){
   var origens={};(AL.dados||[]).forEach(function(a){if(a.origem)origens[a.origem]=(origens[a.origem]||0)+1;});
   var segOpts=Object.keys(SEG).map(function(k){return '<option value="'+k+'"'+(AL.seg===k?' selected':'')+'>'+SEG[k][0]+'</option>';}).join('');
   el.innerHTML='<div class="card a2-alc">'+
-    '<div class="a2-views">'+[['todos','Todos'],['risco','Em risco'],['ativos','Ativos 7 dias'],['bloqueados','Bloqueados']].map(function(v){return '<button class="a2-chip'+(AL.view===v[0]?' on':'')+'" data-v="'+v[0]+'">'+v[1]+'</button>';}).join('')+'</div>'+
+    '<div class="a2-views">'+[['todos','Todos'],['risco','VIP em risco'],['risco_free','Free inativos'],['ativos','Ativos 7 dias'],['bloqueados','Bloqueados']].map(function(v){return '<button class="a2-chip'+(AL.view===v[0]?' on':'')+'" data-v="'+v[0]+'">'+v[1]+'</button>';}).join('')+'</div>'+
     '<div class="a2-filt"><input type="search" id="a2-busca" class="al-search" placeholder="Buscar por nome ou e-mail" value="'+esc(AL.busca)+'">'+
     '<select id="a2-seg" class="al-search"><option value="">Todos os grupos</option>'+segOpts+'</select>'+
     '<select id="a2-plano" class="al-search"><option value="">Todos os planos</option><option value="free"'+(AL.plano==='free'?' selected':'')+'>Free</option><option value="vip"'+(AL.plano==='vip'?' selected':'')+'>VIP</option></select>'+
@@ -328,7 +331,7 @@ function renderLista(){
   window.__a2filtrados=l;
   var cols=[['nome','Aluno'],['plano','Plano'],['origem','Origem'],['cadastro','Cadastro'],['dias_inativo','Última atividade'],['vencimento','Vencimento'],['n_treinos','Treinos'],['n_registros','Registros'],['pago_total','Pago'],['ultimo_contato','Último contato']];
   function th(c){var on=AL.ord===c[0];return '<th data-ord="'+c[0]+'" class="a2-sort'+(on?' on':'')+'">'+c[1]+(on?(AL.dir>0?' ▲':' ▼'):'')+'</th>';}
-  var risco=AL.view==='risco';
+  var risco=AL.view==='risco'||AL.view==='risco_free';
   var h='<div class="a2-cnt"><span>'+tot+' aluno(s)'+(risco?' em risco':'')+'</span><label class="a2-ordm">Ordenar <select id="a2-ordsel">'+cols.map(function(c){return '<option value="'+c[0]+'"'+(AL.ord===c[0]?' selected':'')+'>'+c[1]+'</option>';}).join('')+'</select><button class="a2-btn" id="a2-dir" aria-label="Inverter ordem">'+(AL.dir>0?'▲':'▼')+'</button></label></div><div class="a2-tw"><table class="a2-t a2-al"><thead><tr><th><input type="checkbox" id="a2-all"></th>'+cols.map(th).join('')+'<th>'+(risco?'Ação sugerida':'Situação')+'</th></tr></thead><tbody>';
   if(!pg.length)h+='<tr><td colspan="13" class="a2-mut">Nenhum aluno encontrado.</td></tr>';
   pg.forEach(function(a){
