@@ -359,13 +359,28 @@ function renderLista(){
   box.querySelectorAll('[data-mais]').forEach(function(b){b.onclick=function(e){e.stopPropagation();menuAcoes(b,b.dataset.mais);};});
   renderBulk();
 }
+async function excluirAlunos(ids){
+  var mapa={}; (AL.dados||[]).forEach(function(a){mapa[a.id]=a;});
+  var nomes=ids.map(function(i){var a=mapa[i]||{};return (a.nome||'(sem nome)')+(a.email?' <'+a.email+'>':'');});
+  var txt='EXCLUIR DEFINITIVAMENTE '+ids.length+' conta(s)?\n\n'+nomes.slice(0,15).join('\n')+(nomes.length>15?'\n… e mais '+(nomes.length-15):'')+'\n\nIsso apaga login, treinos, cargas, mensagens e histórico do aluno. Não dá para desfazer. Pagamentos continuam registrados.\n\nDigite EXCLUIR para confirmar:';
+  var r=prompt(txt); if(r!=='EXCLUIR'){ if(r!==null)alert('Cancelado: texto de confirmação diferente de EXCLUIR.'); return; }
+  var ok=0, erros=[];
+  for(var k=0;k<ids.length;k++){
+    try{ var x=await sb.rpc('admin_excluir_aluno',{p_id:ids[k]}); if(x.error)throw x.error; ok++; }
+    catch(e){ erros.push((nomes[k]||ids[k])+': '+((e&&e.message)||e)); }
+  }
+  AL.sel={}; AL.dados=null;
+  alert(ok+' conta(s) excluída(s).'+(erros.length?'\n\nNão excluídas:\n'+erros.join('\n'):''));
+  if(window.loadAdmin)window.loadAdmin();
+}
 function renderBulk(){
   var el=document.getElementById('a2-bulk'); if(!el)return;
   var ids=Object.keys(AL.sel);
-  el.innerHTML=(ids.length?'<b>'+ids.length+' selecionado(s)</b> <button class="a2-btn a2-pri" id="a2-bmsg">Mensagem no app</button> <button class="a2-btn" id="a2-blimpa">Limpar seleção</button> ':'<span class="a2-mut">Selecione alunos para enviar mensagem em grupo.</span> ')+
+  el.innerHTML=(ids.length?'<b>'+ids.length+' selecionado(s)</b> <button class="a2-btn a2-pri" id="a2-bmsg">Mensagem no app</button> <button class="a2-btn" id="a2-blimpa">Limpar seleção</button> <button class="a2-btn" id="a2-bdel" style="color:#e5484d;border-color:#e5484d">Excluir…</button> ':'<span class="a2-mut">Selecione alunos para enviar mensagem em grupo.</span> ')+
     '<button class="a2-btn" id="a2-bcsv">Exportar CSV ('+(window.__a2filtrados||[]).length+')</button>';
   var m=el.querySelector('#a2-bmsg'); if(m)m.onclick=function(){msgGrupo(ids);};
   var lp=el.querySelector('#a2-blimpa'); if(lp)lp.onclick=function(){AL.sel={};renderLista();};
+  var bd=el.querySelector('#a2-bdel'); if(bd)bd.onclick=function(){excluirAlunos(ids);};
   el.querySelector('#a2-bcsv').onclick=function(){
     exportarCSV('Alunos',[['nome','Nome'],['email','E-mail'],['plano','Plano'],['assinatura','Assinatura'],['valor_mensal','Valor mensal'],['origem','Origem'],['cadastro','Cadastro'],['ultima_atividade','Última atividade'],['dias_inativo','Dias sem atividade'],['vencimento','Vencimento do treino'],['n_treinos','Treinos gerados'],['n_registros','Dias com registro'],['pago_total','Total pago'],['ultimo_contato','Último contato'],[function(a){return (a.segmentos||[]).map(function(s){return SEG[s]?SEG[s][0]:s;}).join(', ');},'Grupos de risco']],window.__a2filtrados||[],{view:AL.view,seg:AL.seg,plano:AL.plano,origem:AL.origem,busca:AL.busca});
   };
