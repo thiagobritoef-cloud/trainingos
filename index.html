@@ -136,6 +136,39 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 #screen-home .hm-stat{flex:1;background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px;text-align:center}
 #screen-home .hm-num{font-size:30px;font-weight:900;color:#22C55E}
 #screen-home .hm-lbl{font-size:13px;color:var(--muted);margin-top:2px}
+#screen-home .hm-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#screen-home .hm-pill{border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+#screen-home .hm-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+#screen-home .hm-chip{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);border-radius:10px;padding:7px 11px;font-size:13px;font-weight:700}
+#screen-home .hm-stat{text-align:left}
+#screen-home .hm-lbl2{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+#screen-home .hm-num{margin-top:6px}
+#screen-home .hm-num small{font-size:14px;font-weight:700;color:var(--muted)}
+#screen-home .hm-delta{font-size:13px;font-weight:800;color:#22C55E;min-height:16px}
+#screen-home .hm-dots{display:flex;gap:5px;margin:6px 0 4px;flex-wrap:wrap}
+#screen-home .hm-dots i{width:9px;height:9px;border-radius:50%;background:#22C55E}
+#screen-home .hm-dots i.off{background:transparent;border:1.5px solid rgba(255,255,255,.25)}
+#screen-home .hm-prog{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px;margin-bottom:8px}
+#screen-home .hm-prog-h{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+#screen-home .hm-prog-t{font-size:19px;font-weight:900}
+#screen-home .hm-link{color:#22C55E;font-size:14px;font-weight:800;cursor:pointer}
+#screen-home .hm-prog-b{display:flex;gap:16px;align-items:center}
+#screen-home .hm-ring{position:relative;width:104px;height:104px;flex:none}
+#screen-home .hm-ring svg{width:100%;height:100%}
+#screen-home .hm-ring-t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#screen-home .hm-ring-t b{font-size:24px;font-weight:900}
+#screen-home .hm-ring-t span{font-size:12px;color:var(--muted)}
+#screen-home .hm-bars{flex:1;min-width:0}
+#screen-home .hm-bar{margin-bottom:10px}
+#screen-home .hm-bar-l{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;margin-bottom:5px}
+#screen-home .hm-bar-l span:last-child{color:var(--muted);font-weight:600}
+#screen-home .hm-bar-t{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+#screen-home .hm-bar-t i{display:block;height:100%;background:#22C55E;border-radius:6px}
+#screen-home .hm-week{display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.08);margin-top:12px;padding-top:12px}
+#screen-home .hm-wd{text-align:center;font-size:12px;color:var(--muted);font-weight:700}
+#screen-home .hm-wd i{display:flex;align-items:center;justify-content:center;width:26px;height:26px;margin:6px auto 0;border-radius:50%;border:1.5px solid rgba(255,255,255,.22);font-style:normal;font-size:14px;color:#fff}
+#screen-home .hm-wd.on i{background:#22C55E;border-color:#22C55E}
+#screen-home .hm-wd.hoje i{border-color:#22C55E}
 /* ALERTS */
 .alert{padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:16px;font-weight:700}
 .al-err{background:rgba(220,38,38,.14);color:var(--err);border:1px solid rgba(248,113,113,.35)}
@@ -587,9 +620,10 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
 <div id="passos-area"></div>
 <div id="cutucada-area"></div>
 
-<div class="hm-top"><div><div class="hm-hi" id="hm-hi">Olá 👋</div><div class="hm-sub">Seu objetivo, nosso foco.</div></div><div class="hm-streak" id="hm-streak" style="display:none">🔥 <b id="hm-streak-n">0</b> <span id="hm-streak-l">dias seguidos</span></div></div>
-<div class="hm-card" id="hm-card"><div class="hm-eyebrow">TREINO DE HOJE</div><div class="hm-name" id="hm-name">Seu treino</div><div class="hm-meta" id="hm-meta">Abra seu próximo treino da semana</div><button class="hm-btn" onclick="irTreinoPersonalizado()">INICIAR TREINO</button></div>
-<div class="hm-stats"><div class="hm-stat"><div class="hm-num" id="hm-mes">0</div><div class="hm-lbl">treinos no mês</div></div><div class="hm-stat"><div class="hm-num" id="hm-sem">0</div><div class="hm-lbl">treinos na semana</div></div></div>
+<div class="hm-top"><div><div class="hm-hi" id="hm-hi">Olá 👋</div><div class="hm-sub">Pronto para treinar hoje?</div></div><div class="hm-streak" id="hm-streak" style="display:none">🔥 <b id="hm-streak-n">0</b> <span id="hm-streak-l">dias seguidos</span></div></div>
+<div class="hm-card" id="hm-card"><div class="hm-row"><div class="hm-eyebrow">TREINO DE HOJE</div><div class="hm-pill" id="hm-dur" style="display:none"></div></div><div class="hm-name" id="hm-name">Seu treino</div><div class="hm-meta" id="hm-meta">Abra seu próximo treino da semana</div><div class="hm-chips" id="hm-chips"></div><button class="hm-btn" onclick="irTreinoPersonalizado()">INICIAR TREINO &#8250;</button></div>
+<div class="hm-stats"><div class="hm-stat"><div class="hm-lbl2">VOLUME DA SEMANA</div><div class="hm-num"><span id="hm-vol">0</span> <small>kg</small></div><div class="hm-delta" id="hm-vol-d"></div><div class="hm-lbl" id="hm-vol-s">vs. semana passada</div></div><div class="hm-stat"><div class="hm-lbl2">TREINOS NO MÊS</div><div class="hm-num"><span id="hm-mes">0</span> <small>treinos</small></div><div class="hm-dots" id="hm-dots"></div><div class="hm-lbl" id="hm-meta-mes">Meta: 20</div></div></div>
+<div class="hm-prog"><div class="hm-prog-h"><div><div class="hm-prog-t">Seu progresso</div><div class="hm-lbl" id="hm-prog-sub">Semana 1</div></div><a class="hm-link" onclick="var n=[].slice.call(document.querySelectorAll('.bottom-nav > *')).filter(function(x){return /Progresso/.test(x.textContent)})[0];if(n)n.click()">Ver tudo &#8250;</a></div><div class="hm-prog-b"><div class="hm-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle id="hm-ring" cx="50" cy="50" r="42" fill="none" stroke="#22C55E" stroke-width="9" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264" transform="rotate(-90 50 50)"/></svg><div class="hm-ring-t"><b id="hm-pct">0%</b><span>da fase</span></div></div><div class="hm-bars" id="hm-bars"></div></div><div class="hm-week" id="hm-week"></div></div>
 <div class="section-label"><span>Mais</span></div>
 
 <div class="list-row" onclick="irSuporte()">
@@ -2543,19 +2577,60 @@ async function homeTBF() {
   try {
     var nm = String((profile && profile.nome) || '').trim().split(' ')[0];
     var hi = document.getElementById('hm-hi'); if (hi) hi.textContent = 'Olá' + (nm ? ', ' + nm : '') + ' 👋';
-    var r = await sb.from('logs_execucao').select('data').eq('user_id', user.id);
-    var set = {}; (r.data || []).forEach(function(x) { set[x.data] = true; });
-    var now = new Date(), ym = ymdLocal(now).slice(0, 7), mes = 0, sem = 0;
-    var ini = new Date(now); ini.setHours(0,0,0,0); ini.setDate(ini.getDate() - ((ini.getDay() + 6) % 7)); var iniS = ymdLocal(ini);
-    Object.keys(set).forEach(function(d) { if (d.slice(0, 7) === ym) mes++; if (d >= iniS) sem++; });
-    var c = new Date(); c.setHours(0,0,0,0); if (!set[ymdLocal(c)]) c.setDate(c.getDate() - 1);
+    var d0 = new Date(); d0.setDate(d0.getDate() - 70);
+    var r = await sb.from('logs_execucao').select('data,peso,reps,workout_id,semana,dia_nome,exercicio_nome').eq('user_id', user.id).gte('data', ymdLocal(d0));
+    var logs = r.data || [];
+    var set = {}; logs.forEach(function(x) { set[x.data] = true; });
+    var now = new Date(); now.setHours(0,0,0,0); var todayS = ymdLocal(now), ym = todayS.slice(0, 7), mes = 0;
+    Object.keys(set).forEach(function(d) { if (d.slice(0, 7) === ym) mes++; });
+    var ini = new Date(now); ini.setDate(ini.getDate() - ((ini.getDay() + 6) % 7)); var iniS = ymdLocal(ini);
+    var ant = new Date(ini); ant.setDate(ant.getDate() - 7); var antS = ymdLocal(ant);
+    var vol = 0, volA = 0;
+    logs.forEach(function(x) { var p = parseFloat(x.peso), rp = parseInt(x.reps); if (isNaN(p) || isNaN(rp)) return; if (x.data >= iniS) vol += p * rp; else if (x.data >= antS) volA += p * rp; });
+    document.getElementById('hm-vol').textContent = Math.round(vol).toLocaleString('pt-BR');
+    var dl = document.getElementById('hm-vol-d'), vs = document.getElementById('hm-vol-s');
+    if (volA > 0) { var pc = Math.round((vol - volA) / volA * 100); dl.textContent = (pc >= 0 ? '↗ +' : '↘ ') + pc + '%'; dl.style.color = pc >= 0 ? '#22C55E' : '#F59E0B'; vs.textContent = 'vs. semana passada'; } else { dl.textContent = ''; vs.textContent = 'carga x repetições'; }
+    document.getElementById('hm-mes').textContent = mes;
+    var c = new Date(now); if (!set[todayS]) c.setDate(c.getDate() - 1);
     var st = 0; while (set[ymdLocal(c)]) { st++; c.setDate(c.getDate() - 1); }
-    document.getElementById('hm-mes').textContent = mes; document.getElementById('hm-sem').textContent = sem;
     var se = document.getElementById('hm-streak'); if (se) { se.style.display = st > 0 ? '' : 'none'; document.getElementById('hm-streak-n').textContent = st; document.getElementById('hm-streak-l').textContent = st === 1 ? 'dia seguido' : 'dias seguidos'; }
-    var w = await sb.from('workouts').select('nome,dividir,duracao_semanas').eq('user_id', user.id).order('created_at', { ascending: false }).limit(1);
-    if (w.data && w.data.length) { document.getElementById('hm-name').textContent = w.data[0].nome || 'Seu treino'; var m = []; if (w.data[0].dividir) m.push(w.data[0].dividir); if (w.data[0].duracao_semanas) m.push(w.data[0].duracao_semanas + ' semanas'); document.getElementById('hm-meta').textContent = m.join(' · ') || 'Seu próximo treino da semana'; }
-    else { document.getElementById('hm-name').textContent = 'Monte seu primeiro treino'; document.getElementById('hm-meta').textContent = 'Leva menos de 1 minuto'; }
-  } catch (e) {}
+    var w = await sb.from('workouts').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(1);
+    var wk = (w.data && w.data[0]) || null;
+    var meta = Math.max(1, (parseInt(profile && profile.dias_semana) || 4) * 4);
+    document.getElementById('hm-meta-mes').textContent = 'Meta: ' + meta;
+    var dots = ''; var on = Math.round(Math.min(mes, meta) / meta * 8); for (var i = 0; i < 8; i++) dots += '<i class="' + (i < on ? '' : 'off') + '"></i>'; document.getElementById('hm-dots').innerHTML = dots;
+    var wd = ['S','T','Q','Q','S','S','D'], wh = '';
+    for (var k = 0; k < 7; k++) { var dk = new Date(ini); dk.setDate(dk.getDate() + k); var ds = ymdLocal(dk); wh += '<div class="wd hm-wd ' + (set[ds] ? 'on' : '') + (ds === todayS ? ' hoje' : '') + '">' + wd[k] + '<i>' + (set[ds] ? '✓' : '') + '</i></div>'; }
+    document.getElementById('hm-week').innerHTML = wh;
+    if (!wk) { document.getElementById('hm-name').textContent = 'Monte seu primeiro treino'; document.getElementById('hm-meta').textContent = 'Leva menos de 1 minuto'; return; }
+    var prog = wk.programa || wk.data || wk.workout_data; if (typeof prog === 'string') prog = JSON.parse(prog);
+    var semanas = (prog && prog.semanas) || [];
+    if (!semanas.length && prog && prog.sessoes) { for (var q = 0; q < (prog.duracao_semanas || 1); q++) semanas.push({ semana: q + 1, sessoes: prog.sessoes }); }
+    var wi = 0; try { wi = Math.max(0, Math.min(semanas.length - 1, Math.floor((Date.now() - new Date(wk.created_at).getTime()) / (7 * 86400000)))); } catch (e) {} if (isNaN(wi) || wi < 0) wi = 0;
+    var sw = semanas[wi] || {}, sess = sw.sessoes || [];
+    var mine = logs.filter(function(x) { return x.workout_id === wk.id; });
+    var feitoSem = {}, exSess = {};
+    mine.forEach(function(x) { feitoSem[x.semana + '|' + (x.dia_nome || '')] = true; if (x.semana === wi + 1) { var kk = x.dia_nome || ''; (exSess[kk] = exSess[kk] || {})[x.exercicio_nome] = true; } });
+    var total = 0; semanas.forEach(function(s) { total += (s.sessoes || []).length; });
+    var feitos = Object.keys(feitoSem).length;
+    var pct = total ? Math.min(100, Math.round(feitos / total * 100)) : 0;
+    document.getElementById('hm-pct').textContent = pct + '%';
+    document.getElementById('hm-ring').setAttribute('stroke-dashoffset', String(264 * (1 - pct / 100)));
+    document.getElementById('hm-prog-sub').textContent = (sw.fase ? sw.fase + ' · ' : '') + 'Semana ' + (wi + 1);
+    var prox = -1; sess.forEach(function(s, i) { var n = s.foco || s.nome || s.dia || ''; if (prox < 0 && !feitoSem[(wi + 1) + '|' + n]) prox = i; });
+    var bh = '';
+    sess.slice(0, 4).forEach(function(s, i) { var n = s.foco || s.nome || s.dia || 'Treino'; var nex = (s.exercicios || []).length || 1; var fe = Object.keys(exSess[n] || {}).length; var p2 = feitoSem[(wi + 1) + '|' + n] ? 100 : Math.min(100, Math.round(fe / nex * 100)); var lb = feitoSem[(wi + 1) + '|' + n] ? 'Feito' : (i === prox ? 'Hoje' : 'Próximo'); bh += '<div class="hm-bar"><div class="hm-bar-l"><span>' + escChat(n) + '</span><span>' + lb + '</span></div><div class="hm-bar-t"><i style="width:' + p2 + '%"></i></div></div>'; });
+    document.getElementById('hm-bars').innerHTML = bh || '<div class="hm-lbl">Sem sessões nesta semana.</div>';
+    var cur = prox >= 0 ? sess[prox] : sess[0];
+    if (cur) {
+      var exs = cur.exercicios || [];
+      document.getElementById('hm-name').textContent = cur.foco || cur.nome || cur.dia || wk.nome || 'Seu treino';
+      document.getElementById('hm-meta').textContent = (sw.fase ? sw.fase + ' · ' : '') + 'Semana ' + (wi + 1) + (exs.length ? ' · ' + exs.length + ' exercícios' : '');
+      var ch = ''; exs.slice(0, 2).forEach(function(e) { ch += '<span class="hm-chip">' + escChat(e.exercicio || e.nome || '') + '</span>'; }); if (exs.length > 2) ch += '<span class="hm-chip">+' + (exs.length - 2) + '</span>';
+      document.getElementById('hm-chips').innerHTML = ch;
+    } else { document.getElementById('hm-name').textContent = wk.nome || 'Seu treino'; }
+    var tt = parseInt(profile && profile.tempo_treino); var dp = document.getElementById('hm-dur'); if (dp && tt) { dp.textContent = tt + ' min'; dp.style.display = ''; }
+  } catch (e) { try { console.error(e); } catch (_) {} }
 }
 
 async function refreshGamificacao() {
