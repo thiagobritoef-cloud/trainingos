@@ -122,6 +122,20 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 #esqueci-senha-overlay .fg input{background:#14181a;border:1px solid #262c2e;border-radius:14px;height:54px;padding:0 16px;font-size:16px;color:#fff;width:100%}
 #esqueci-senha-overlay .btn.btn-p{height:56px;border-radius:14px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;background:linear-gradient(180deg,#43c04a,#2e9e36);box-shadow:0 6px 24px rgba(76,175,80,.35);color:#fff}
 .esq-back{display:block;margin:20px auto 0;background:none;border:0;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+/* HOME TBF */
+#screen-home .hm-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:6px 0 16px}
+#screen-home .hm-hi{font-size:26px;font-weight:900}
+#screen-home .hm-sub{color:var(--muted);font-size:15px;margin-top:2px}
+#screen-home .hm-streak{background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.45);color:#22C55E;border-radius:999px;padding:7px 12px;font-size:14px;font-weight:800;white-space:nowrap}
+#screen-home .hm-card{background:linear-gradient(160deg,rgba(34,197,94,.18),var(--card) 60%);border:1.5px solid rgba(34,197,94,.55);border-radius:20px;padding:20px;margin-bottom:14px}
+#screen-home .hm-eyebrow{font-size:12px;font-weight:900;letter-spacing:1.5px;color:#22C55E}
+#screen-home .hm-name{font-size:24px;font-weight:900;margin:6px 0 4px}
+#screen-home .hm-meta{color:var(--muted);font-size:15px;margin-bottom:16px}
+#screen-home .hm-btn{width:100%;height:54px;border:0;border-radius:14px;background:linear-gradient(135deg,#22C55E,#16A34A);color:#fff;font-size:16px;font-weight:900;letter-spacing:1px;cursor:pointer}
+#screen-home .hm-stats{display:flex;gap:12px;margin-bottom:8px}
+#screen-home .hm-stat{flex:1;background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px;text-align:center}
+#screen-home .hm-num{font-size:30px;font-weight:900;color:#22C55E}
+#screen-home .hm-lbl{font-size:13px;color:var(--muted);margin-top:2px}
 /* ALERTS */
 .alert{padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:16px;font-weight:700}
 .al-err{background:rgba(220,38,38,.14);color:var(--err);border:1px solid rgba(248,113,113,.35)}
@@ -573,21 +587,10 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
 <div id="passos-area"></div>
 <div id="cutucada-area"></div>
 
-<div class="home-hero">
-<div class="auth-logo" style="margin-bottom:14px"><img src="logo.png" alt="To Be Fitness" class="auth-logo-img" width="239" height="64"></div>
-<h1 class="home-hero-title">Ol&aacute;, vamos treinar?</h1>
-<p class="home-hero-sub">Seu objetivo, nosso foco.</p>
-</div>
-
-<div class="section-label"><span>Menu</span></div>
-
-<div class="treino-card" onclick="irTreinoPersonalizado()">
-<div class="treino-card-txt">
-<div class="treino-card-title">Treino de hoje</div>
-<div class="treino-card-sub">Abre direto o seu pr&oacute;ximo treino da semana</div>
-</div>
-<div class="row-chev">&#8250;</div>
-</div>
+<div class="hm-top"><div><div class="hm-hi" id="hm-hi">Olá 👋</div><div class="hm-sub">Seu objetivo, nosso foco.</div></div><div class="hm-streak" id="hm-streak" style="display:none">🔥 <b id="hm-streak-n">0</b> <span id="hm-streak-l">dias seguidos</span></div></div>
+<div class="hm-card" id="hm-card"><div class="hm-eyebrow">TREINO DE HOJE</div><div class="hm-name" id="hm-name">Seu treino</div><div class="hm-meta" id="hm-meta">Abra seu próximo treino da semana</div><button class="hm-btn" onclick="irTreinoPersonalizado()">INICIAR TREINO</button></div>
+<div class="hm-stats"><div class="hm-stat"><div class="hm-num" id="hm-mes">0</div><div class="hm-lbl">treinos no mês</div></div><div class="hm-stat"><div class="hm-num" id="hm-sem">0</div><div class="hm-lbl">treinos na semana</div></div></div>
+<div class="section-label"><span>Mais</span></div>
 
 <div class="list-row" onclick="irSuporte()">
 <div class="list-row-txt">Tobi, sua assistente com IA <span style="font-size:11px;font-weight:800;color:var(--vip-txt);border:1px solid var(--vip);border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:middle">VIP</span></div>
@@ -1243,6 +1246,7 @@ function goHome() {
   show('home');
   loadWorkouts();
   refreshGamificacao();
+  homeTBF();
 }
 
 function goProfile() {
@@ -2534,6 +2538,26 @@ el.innerHTML=html}catch(e){el.innerHTML='<div class="card" style="margin-top:14p
 // === GAMIFICACAO LEVE ===
 document.addEventListener('input', function(e) { var t = e.target; if (t && t.classList && (t.classList.contains('ex-load') || t.classList.contains('ex-mini'))) t.dataset.touched = '1'; });
 function ymdLocal(dt) { var m = dt.getMonth() + 1, da = dt.getDate(); return dt.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (da < 10 ? '0' : '') + da; }
+async function homeTBF() {
+  if (!user) return;
+  try {
+    var nm = String((profile && profile.nome) || '').trim().split(' ')[0];
+    var hi = document.getElementById('hm-hi'); if (hi) hi.textContent = 'Olá' + (nm ? ', ' + nm : '') + ' 👋';
+    var r = await sb.from('logs_execucao').select('data').eq('user_id', user.id);
+    var set = {}; (r.data || []).forEach(function(x) { set[x.data] = true; });
+    var now = new Date(), ym = ymdLocal(now).slice(0, 7), mes = 0, sem = 0;
+    var ini = new Date(now); ini.setHours(0,0,0,0); ini.setDate(ini.getDate() - ((ini.getDay() + 6) % 7)); var iniS = ymdLocal(ini);
+    Object.keys(set).forEach(function(d) { if (d.slice(0, 7) === ym) mes++; if (d >= iniS) sem++; });
+    var c = new Date(); c.setHours(0,0,0,0); if (!set[ymdLocal(c)]) c.setDate(c.getDate() - 1);
+    var st = 0; while (set[ymdLocal(c)]) { st++; c.setDate(c.getDate() - 1); }
+    document.getElementById('hm-mes').textContent = mes; document.getElementById('hm-sem').textContent = sem;
+    var se = document.getElementById('hm-streak'); if (se) { se.style.display = st > 0 ? '' : 'none'; document.getElementById('hm-streak-n').textContent = st; document.getElementById('hm-streak-l').textContent = st === 1 ? 'dia seguido' : 'dias seguidos'; }
+    var w = await sb.from('workouts').select('nome,dividir,duracao_semanas').eq('user_id', user.id).order('created_at', { ascending: false }).limit(1);
+    if (w.data && w.data.length) { document.getElementById('hm-name').textContent = w.data[0].nome || 'Seu treino'; var m = []; if (w.data[0].dividir) m.push(w.data[0].dividir); if (w.data[0].duracao_semanas) m.push(w.data[0].duracao_semanas + ' semanas'); document.getElementById('hm-meta').textContent = m.join(' · ') || 'Seu próximo treino da semana'; }
+    else { document.getElementById('hm-name').textContent = 'Monte seu primeiro treino'; document.getElementById('hm-meta').textContent = 'Leva menos de 1 minuto'; }
+  } catch (e) {}
+}
+
 async function refreshGamificacao() {
   if (!user) return;
   var card = document.getElementById('gami-card');
