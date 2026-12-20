@@ -76,6 +76,30 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .tab-auth button{flex:1;background:none;border:none;color:var(--muted);font-weight:800;font-size:16px;padding:10px;cursor:pointer;border-bottom:2px solid transparent;text-transform:uppercase;letter-spacing:.5px;transition:.2s}
 .tab-auth button.active{color:var(--g);border-bottom-color:var(--g)}
 
+
+/* AUTH — layout TBF (Lote 1) */
+#screen-auth{background:radial-gradient(120% 60% at 85% 0%,rgba(76,175,80,.22),transparent 60%),radial-gradient(90% 50% at 0% 100%,rgba(76,175,80,.10),transparent 60%),#0a0c0b;align-items:center;padding:28px 20px 24px}
+#screen-auth .auth-sub{display:none}
+#screen-auth .auth-box{background:transparent;border:0;padding:0;max-width:400px;min-height:0}
+#screen-auth .tab-auth{display:none}
+#screen-auth .auth-box.on-planos .tab-auth{display:flex}
+#screen-auth .auth-box.on-planos .auth-h1,#screen-auth .auth-box.on-planos .auth-lead{display:none}
+.auth-h1{font-size:34px;line-height:1.1;font-weight:900;letter-spacing:-.5px;text-align:center;margin:18px 0 8px;color:#fff}
+.auth-h1 em{color:var(--g);font-style:normal}
+.auth-lead{text-align:center;color:#9aa;font-size:16px;margin-bottom:24px}
+#screen-auth .fg{margin-bottom:14px}
+#screen-auth .fg label{font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;color:#e6e6e6;margin-bottom:6px;display:block}
+#screen-auth .fg input,#screen-auth .fg select{background:#14181a;border:1px solid #262c2e;border-radius:14px;height:54px;padding:0 16px;font-size:16px;color:#fff;width:100%}
+#screen-auth .fg input:focus{border-color:var(--g);outline:0;box-shadow:0 0 0 3px rgba(76,175,80,.2)}
+#screen-auth .btn.btn-p{height:56px;border-radius:14px;font-size:17px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;background:linear-gradient(180deg,#43c04a,#2e9e36);box-shadow:0 6px 24px rgba(76,175,80,.35);color:#fff}
+.auth-or{display:flex;align-items:center;gap:12px;color:#777;font-size:14px;margin:18px 0}
+.auth-or:before,.auth-or:after{content:"";flex:1;height:1px;background:#262c2e}
+.auth-alt{width:100%;height:54px;border-radius:14px;border:1px solid #262c2e;background:#0f1213;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.auth-alt b{color:var(--g)}
+.auth-planos-link{display:block;text-align:center;margin-top:14px;color:var(--g);font-size:14px;font-weight:700;background:none;border:0;cursor:pointer;width:100%}
+.auth-trust{display:flex;justify-content:space-around;gap:8px;margin-top:18px;text-align:center;font-size:13px;color:#9aa}
+.auth-trust span:before{content:"\2713";display:block;width:34px;height:34px;line-height:32px;margin:0 auto 6px;border:2px solid var(--g);border-radius:50%;color:var(--g);font-weight:900}
+
 /* ALERTS */
 .alert{padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:16px;font-weight:700}
 .al-err{background:rgba(220,38,38,.14);color:var(--err);border:1px solid rgba(248,113,113,.35)}
@@ -376,6 +400,7 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
   <div class="auth-sub">Periodização TBF</div>
   <div id="conv-welcome" style="display:none;text-align:center;margin:0 auto 14px;max-width:340px;padding:12px 14px;border:1px solid var(--g);border-radius:14px;background:rgba(76,175,80,.08)"></div>
   <div class="auth-box">
+  <h1 class="auth-h1" id="auth-h1">Bem-vindo de volta</h1><p class="auth-lead" id="auth-lead">Entre para continuar seu treino</p>
     <div class="tab-auth">
       <button id="tab-in" class="active" onclick="authTab('in')">Entrar</button>
       <button id="tab-up" onclick="authTab('up')">Cadastrar</button>
@@ -391,6 +416,9 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
     <div id="a-terms-row" style="display:none;margin:2px 0 12px;font-size:12px;color:var(--muted);line-height:1.45"><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="a-terms" style="margin-top:2px"><span>Tenho 18 anos ou mais e li e aceito os <a href="termos.html" target="_blank" style="color:var(--g);font-weight:700">Termos de Uso</a> (incluindo cobran&ccedil;a e cancelamento) e a <a href="privacidade.html" target="_blank" style="color:var(--g);font-weight:700">Pol&iacute;tica de Privacidade</a>.</span></label></div>
     <div id="link-esqueci-senha" style="text-align:right;margin:-8px 0 14px"><a href="javascript:void(0)" onclick="abrirEsqueciSenha()" style="color:var(--muted);font-size:13px;text-decoration:underline">Esqueci minha senha</a></div>
 <button class="btn btn-p" id="auth-btn" onclick="doAuth()">Entrar</button>
+<div class="auth-or" id="auth-or">ou</div><button class="auth-alt" id="auth-alt" type="button" onclick="authTab(authMode==='up'?'in':'up')">Criar conta gr&aacute;tis &mdash; sem cart&atilde;o</button>
+<div class="auth-trust" id="auth-trust" style="display:none"><span>1 treino gr&aacute;tis<br>por m&ecirc;s</span><span>Cancele<br>quando quiser</span><span>Sem baixar<br>nada</span></div>
+<button class="auth-planos-link" type="button" onclick="authTab('planos')">Ver planos</button>
 <div style="text-align:center;margin-top:12px;font-size:12px"><a href="termos.html" target="_blank" style="color:var(--muted)">Termos de Uso</a> &middot; <a href="privacidade.html" target="_blank" style="color:var(--muted)">Privacidade</a></div>
     </div>
     <div id="auth-planos-content" style="display:none">
@@ -1331,8 +1359,17 @@ async function salvarNovaSenha() {
     btn.textContent = 'Salvar nova senha';
   }
 }
+function authBtnLabel() { return authMode === 'up' ? 'Criar conta e montar meu treino' : 'Entrar'; }
+function authLayout(mode) {
+  var up = mode === 'up';
+  var box = document.querySelector('#screen-auth .auth-box'); if (box) box.classList.toggle('on-planos', mode === 'planos');
+  var h = document.getElementById('auth-h1'); if (h) h.innerHTML = up ? 'Crie sua conta <em>gr&aacute;tis</em>' : 'Bem-vindo de volta';
+  var l = document.getElementById('auth-lead'); if (l) l.textContent = up ? 'Sem cart\u00e3o de cr\u00e9dito' : 'Entre para continuar seu treino';
+  var a = document.getElementById('auth-alt'); if (a) a.innerHTML = up ? 'J\u00e1 tem conta? <b>Entrar</b>' : 'Criar conta gr\u00e1tis \u2014 sem cart\u00e3o';
+  var tr = document.getElementById('auth-trust'); if (tr) tr.style.display = up ? 'flex' : 'none';
+}
 function authTab(mode) {
-  authMode = mode;
+  authMode = mode; authLayout(mode);
   var trw = document.getElementById('a-terms-row'); if (trw) trw.style.display = (mode === 'up') ? 'block' : 'none';
   var anr = document.getElementById('a-nome-row'); if (anr) anr.style.display = (mode === 'up') ? '' : 'none';
 ['a-cidade-row', 'a-sexo-row'].forEach(function (i) { var e = document.getElementById(i); if (e) e.style.display = (mode === 'up') ? '' : 'none'; });
@@ -1348,7 +1385,7 @@ function authTab(mode) {
   } else {
     if (formFields) formFields.style.display = '';
     if (planosContent) planosContent.style.display = 'none';
-    document.getElementById('auth-btn').textContent = mode === 'in' ? 'Entrar' : 'Criar conta grátis';
+    document.getElementById('auth-btn').textContent = authBtnLabel();
       var linkEsq = document.getElementById('link-esqueci-senha');
       if (linkEsq) linkEsq.style.display = mode === 'in' ? '' : 'none';
   }
@@ -1383,8 +1420,8 @@ async function doAuth() {
       res = await sb.auth.signInWithPassword({ email: email, password: pass });
     }
     if (res.error) throw res.error;
-    if (authMode === 'up' && res.data && res.data.user && Array.isArray(res.data.user.identities) && res.data.user.identities.length === 0) { authTab('in'); showMsg('auth-msg', 'Este e-mail já tem conta no To Be Fitness. Digite a senha e toque em Entrar. Esqueceu? Use "Esqueci minha senha".'); btn.disabled = false; btn.textContent = 'Entrar'; return; }
-    if (authMode === 'up' && !res.data.session) { showMsg('auth-msg', 'Cadastro criado! Enviamos um link de confirmação para ' + email + '. Confirme o e-mail e depois entre.', 'ok'); btn.disabled = false; btn.textContent = 'Cadastrar'; return; }
+    if (authMode === 'up' && res.data && res.data.user && Array.isArray(res.data.user.identities) && res.data.user.identities.length === 0) { authTab('in'); showMsg('auth-msg', 'Este e-mail já tem conta no To Be Fitness. Digite a senha e toque em Entrar. Esqueceu? Use "Esqueci minha senha".'); btn.disabled = false; btn.textContent = authBtnLabel(); return; }
+    if (authMode === 'up' && !res.data.session) { showMsg('auth-msg', 'Cadastro criado! Enviamos um link de confirmação para ' + email + '. Confirme o e-mail e depois entre.', 'ok'); btn.disabled = false; btn.textContent = authBtnLabel(); return; }
     user = (res.data.session || {}).user || res.data.user;
     if (!user) throw new Error('Sessao nao encontrada. Verifique seu email.');
     if (authMode === 'up') { registrarAceiteTermos(); }
@@ -1413,7 +1450,7 @@ async function doAuth() {
     else m = 'Não foi possível concluir agora (' + m + '). Tente de novo em instantes; se continuar, escreva para contato2bfitness@gmail.com.';
     showMsg('auth-msg', m);
     btn.disabled = false;
-    btn.textContent = authMode === 'in' ? 'Entrar' : 'Criar conta grátis';
+    btn.textContent = authBtnLabel();
   }
 }
 
