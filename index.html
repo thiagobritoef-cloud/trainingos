@@ -4580,7 +4580,7 @@ var h='<div class="pl-top"><h1 class="pl-h">PERFIL</h1></div><div class="pf-hero
 h+='<div class="pf-ls">';
 h+='<div class="pf-r" onclick="pfIr(\'p-name\')"><div class="pf-ic">&#128100;</div><div class="pf-tx"><b>Meus dados</b><span>Nome, medidas e objetivos</span></div><div class="pf-ch">&#8250;</div></div>';
 h+='<div class="pf-r" onclick="pfAnamnese()"><div class="pf-ic">&#128203;</div><div class="pf-tx"><b>Minha anamnese</b><span>Hist&oacute;rico de sa&uacute;de e les&otilde;es</span></div><div class="pf-ch">&#8250;</div></div>';
-h+='<div class="pf-r" onclick="pfIr(\'plano-card\')"><div class="pf-ic">&#128179;</div><div class="pf-tx"><b>Assinatura e pagamentos</b><span>'+(vip?'Plano VIP':'Plano Free')+'</span></div>'+(vip?'<span class="pf-bd">Ativa</span>':'')+'<div class="pf-ch">&#8250;</div></div>';
+h+='<div class="pf-r" onclick="pfAssinatura()"><div class="pf-ic">&#128179;</div><div class="pf-tx"><b>Assinatura e pagamentos</b><span id="pf-as-sub">'+(vip?'Plano VIP':'Plano Free')+'</span></div>'+(vip?'<span class="pf-bd">Ativa</span>':'')+'<div class="pf-ch">&#8250;</div></div>';
 if(g)h+='<div class="pf-r" onclick="irConquistas()"><div class="pf-ic">&#127942;</div><div class="pf-tx"><b>Conquistas</b><span>N&iacute;vel '+g.nivel+' &middot; '+escChat(gamiNomeNivel(g.nivel))+' &middot; '+gamiFmt(g.pontos)+' pontos</span></div><div class="pf-ch">&#8250;</div></div>';
 h+='<div class="pf-r" onclick="pfNotif()"><div class="pf-ic">&#128276;</div><div class="pf-tx"><b>Notifica&ccedil;&otilde;es</b><span>Lembretes e novidades</span></div><div class="pf-tg" id="pf-tg"><i></i></div></div>';
 h+='<div class="pf-r" onclick="irSuporte()"><div class="pf-ic">&#10067;</div><div class="pf-tx"><b>Ajuda e suporte</b><span>D&uacute;vidas e contato</span></div><div class="pf-ch">&#8250;</div></div>';
@@ -4599,6 +4599,19 @@ var L=[['Objetivo',p.objetivo],['Detalhes do objetivo',p.objetivo_detalhado],['N
 var h='<div class="ex-ov-in xo rs"><div class="rs-h">Minha anamnese</div><div class="rs-s">Dados que usamos para adaptar o seu treino</div><div style="width:100%">';
 L.forEach(function(x){h+='<div class="pf-an"><span>'+escChat(x[0])+'</span><b>'+escChat(x[1]||'N\u00e3o informado')+'</b></div>'});
 h+='</div><div class="xo-gapf"></div><button type="button" class="xo-go" onclick="pfAnClose();pfIr(\'p-rest\')">EDITAR MEUS DADOS</button><button type="button" class="rs-lk" onclick="pfAnClose()">Fechar</button></div>';ov.innerHTML=h}
+
+async function pfAssinGet(){if(window.__assin&&Date.now()-window.__assin.t<60000)return window.__assin.v;var v=null;try{var r=await sb.functions.invoke('assinatura-info',{body:{}});v=(r&&r.data&&r.data.ok)?r.data:null}catch(e){}window.__assin={t:Date.now(),v:v};return v}
+function pfFmtD(i){try{return new Date(i).toLocaleDateString('pt-BR')}catch(e){return ''}}
+function pfAssinTxt(a,vip){if(a&&a.tem){if(a.status==='past_due')return 'Plano VIP \u00b7 pagamento pendente';if(a.cancela_no_fim&&a.proxima)return 'Plano VIP \u00b7 acesso at\u00e9 '+pfFmtD(a.proxima);if(a.proxima)return 'Plano VIP \u00b7 renova em '+pfFmtD(a.proxima)}return vip?'Plano VIP':'Plano Free'}
+async function pfAssinInfo(){var s=document.getElementById('pf-as-sub');if(!s)return;var vip=false;try{vip=!!podeVip()}catch(e){}if(!vip)return;var a=await pfAssinGet();s.textContent=pfAssinTxt(a,vip)}
+async function pfAssinatura(){var vip=false;try{vip=!!podeVip()}catch(e){}var o=document.getElementById('pf-an-ov');if(o)o.remove();var ov=document.createElement('div');ov.className='ex-ov sub-ov';ov.id='pf-an-ov';document.body.appendChild(ov);document.body.style.overflow='hidden';
+ov.innerHTML='<div class="ex-ov-in xo rs"><div class="rs-h">Assinatura e pagamentos</div><div class="rs-s">Carregando...</div></div>';
+var a=vip?await pfAssinGet():null;var rows=[],nota='';
+if(!vip){rows=[['Plano','Free'],['Treino','1 por m\u00eas, renova todo m\u00eas']]}
+else if(a&&a.tem){var st=a.status==='past_due'?'Pagamento pendente':(a.cancela_no_fim?'Cancelamento agendado':'Ativa');rows=[['Plano','VIP'],['Situa\u00e7\u00e3o',st]];if(a.valor!=null)rows.push(['Valor mensal','R$ '+Number(a.valor).toFixed(2).replace('.',',')]);if(a.inicio)rows.push(['In\u00edcio',pfFmtD(a.inicio)]);if(a.proxima)rows.push([a.cancela_no_fim?'Acesso at\u00e9':'Renova\u00e7\u00e3o em',pfFmtD(a.proxima)]);if(a.compromisso_fim){rows.push(['Compromisso anual at\u00e9',pfFmtD(a.compromisso_fim)]);nota='Depois do per\u00edodo anual, o valor passa ao pre\u00e7o de tabela (R$ 29,90 por m\u00eas) com aviso pr\u00e9vio. Cancelamento sem multa.'}}
+else if(vip){rows=[['Plano','VIP'],['Situa\u00e7\u00e3o','Acesso liberado, sem cobran\u00e7a']];if(a===null&&profile&&!profile.is_admin)nota='N\u00e3o foi poss\u00edvel carregar as datas agora. Tente novamente em instantes.'}
+var h='<div class="ex-ov-in xo rs"><div class="rs-h">Assinatura e pagamentos</div><div class="rs-s">Seu plano no To Be Fitness</div><div style="width:100%">';rows.forEach(function(x){h+='<div class="pf-an"><span>'+escChat(x[0])+'</span><b>'+escChat(x[1])+'</b></div>'});h+='</div>';if(nota)h+='<div class="rs-s" style="margin-top:12px;font-size:13px">'+escChat(nota)+'</div>';
+h+='<div class="xo-gapf"></div><button type="button" class="xo-go" onclick="pfAnClose();pfIr(\'plano-card\')">GERENCIAR ASSINATURA</button><button type="button" class="rs-lk" onclick="pfAnClose()">Fechar</button></div>';ov.innerHTML=h}
 function pfAnClose(){var o=document.getElementById('pf-an-ov');if(o)o.remove();document.body.style.overflow=''}
 function tobiChip(t){var i=document.getElementById('tobi-in');if(!i)return;i.value=t;tobiEnviar()}
 function novTag(t){var s=String(t||'').toLowerCase();if(/desafio|conquista|medalha|pontos/.test(s))return['DESAFIO','&#127942;'];if(/exerc[i\u00ed]cio|agachamento|afundo/.test(s))return['NOVO EXERC\u00cdCIO','&#127947;'];if(/m[e\u00e9]todo|fase|progress[a\u00e3]o|carga/.test(s))return['M\u00c9TODO TBF','&#128200;'];if(/tobi/.test(s))return['TOBI','&#128172;'];return['NOVIDADE','&#10024;']}
@@ -4607,7 +4620,7 @@ var r=await sb.from('novidades').select('*').order('created_at',{ascending:false
 el.innerHTML=r.data.map(function(n){var tg=novTag(n.titulo+' '+n.texto),ex=new Date(n.liberado_free_em).getTime()>agora,min=Math.max(1,Math.ceil(String(n.texto||'').split(/\s+/).length/180)),d=new Date(n.created_at).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
 return '<div class="nv-c"><div class="nv-b"><div class="nv-bg">'+tg[1]+'</div><span class="nv-t">'+tg[0]+(ex?' &middot; 1&ordf; M&Atilde;O VIP':'')+'</span></div><div class="nv-bd" onclick="this.parentNode.classList.toggle(\'op\')"><div><b>'+escChat(n.titulo)+'</b><span>'+d+' &middot; '+min+' min de leitura</span></div><em>&#8250;</em></div><div class="nv-tx">'+escChat(n.texto)+'</div></div>'}).join('')}
 function pfWrap(){
-try{var __gp=goProfile;goProfile=function(){var r=__gp.apply(this,arguments);try{renderPerfilHub()}catch(e){}return r}}catch(e){}
+try{var __gp=goProfile;goProfile=function(){var r=__gp.apply(this,arguments);try{renderPerfilHub().then(pfAssinInfo)}catch(e){}return r}}catch(e){}
 try{var __in=irNovidades;irNovidades=async function(){var r=await __in.apply(this,arguments);try{await novCards()}catch(e){}return r}}catch(e){}
 }
 if(document.readyState==='complete')pfWrap();else window.addEventListener('load',pfWrap);
