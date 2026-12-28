@@ -866,6 +866,7 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
     <div id="gen-wrap-card" class="card">
       <div id="gen-wrap">
         <button class="btn btn-p" onclick="generateWorkout()" id="gen-btn">Gerar Novo Treino</button>
+        <button class="btn btn-s" onclick="abrirFerias()" id="ferias-btn" style="margin-top:8px;width:100%">&#127958;&#65039; Vou viajar: montar treino de f&eacute;rias</button>
       </div>
       <div id="gen-loading" style="display:none" class="loading">
         <div class="spin"></div>
@@ -2240,7 +2241,7 @@ async function __generateWorkoutRun(isAuto) {
   document.getElementById('gen-loading').style.display = 'block';
   showMsg('gen-err', '');
 
-  var p = profile;
+  var p = profile; var __F = window.__ferias || null; window.__ferias = null;
   var imc = (p.peso && p.altura) ? (p.peso / Math.pow(p.altura / 100, 2)).toFixed(1) : '?';
 
   var seqAtual = 0;
@@ -2259,12 +2260,12 @@ async function __generateWorkoutRun(isAuto) {
           altura: p.altura,
           imc: imc,
           nivel: p.nivel,
-          dias_semana: p.dias_semana,
+          dias_semana: (__F ? __F.dias : p.dias_semana),
           objetivo: p.objetivo,
-          objetivo_detalhado: p.objetivo_detalhado || '',
-          duracao_semanas: p.duracao || 4,
-          tempo_treino_min: p.tempo_treino || 60,
-          materiais: (podeVipPago() ? (p.materiais || 'Nenhum') : 'Academia completa'),
+          objetivo_detalhado: (__F ? __F.det + ' ' : '') + (p.objetivo_detalhado || ''),
+          duracao_semanas: (__F ? __F.sem : (p.duracao || 4)),
+          tempo_treino_min: (__F ? __F.min : (p.tempo_treino || 60)),
+          materiais: (__F ? __F.mat : (podeVipPago() ? (p.materiais || 'Nenhum') : 'Academia completa')),
           restricoes: p.restricoes || 'Nenhuma'
         },
         sequencia_atual: seqAtual
@@ -5400,6 +5401,18 @@ function curtaFechar(){var o=document.getElementById('ct-ov');if(o)o.remove()}
 function curtaIniciar(){var P=window.__ctP;if(!P)return;var m={};P.L.forEach(function(x){m[x.ei]=x.n});window.__curta=m;curtaFechar();try{if(typeof logEvento==='function')logEvento('versao_curta',{min:window.__ctMin})}catch(e){}iniciarExecucao()}
 </script>
 <style>.exec-curta{width:100%;margin:0 0 12px;min-height:44px}</style>
+
+<script id="tbf-ferias">
+var __FER={local:'Somente peso do corpo, sem equipamentos',dias:3,min:30,sem:2};
+function abrirFerias(){if(!podeVipPago()){vipModal('Treino de f\u00e9rias \u00e9 do VIP','No VIP, quando voc\u00ea viaja, o app monta um treino para o lugar onde voc\u00ea vai estar (quarto de hotel, academia do hotel ou s\u00f3 com el\u00e1sticos), no tempo que voc\u00ea tiver, para n\u00e3o perder o que conquistou.');return}ferRender()}
+function ferOp(k,v){__FER[k]=v;ferRender()}
+function ferRender(){var o=document.getElementById('fer-ov');if(!o){o=document.createElement('div');o.id='fer-ov';o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:9999;display:flex;align-items:flex-end;justify-content:center';o.onclick=function(e){if(e.target===o)ferFechar()};document.body.appendChild(o)}
+function chips(k,ops){return '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px">'+ops.map(function(x){var on=String(__FER[k])===String(x[0]);return '<button type="button" onclick="ferOp(\''+k+'\','+(typeof x[0]==='number'?x[0]:'\''+x[0]+'\'')+')" style="flex:1 1 auto;min-width:72px;padding:11px 10px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;border:1px solid '+(on?'var(--g)':'#333')+';background:'+(on?'var(--g)':'transparent')+';color:'+(on?'#000':'#fff')+'">'+x[1]+'</button>'}).join('')+'</div>'}
+var lb=function(t){return '<div style="font-size:13px;font-weight:800;letter-spacing:.5px;color:var(--muted);text-transform:uppercase">'+t+'</div>'};
+o.innerHTML='<div style="background:var(--card);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:20px;max-height:90vh;overflow:auto;color:var(--text)"><div style="font-size:12px;font-weight:800;letter-spacing:1px;color:var(--g)">TREINO DE F\u00c9RIAS</div><div style="font-size:20px;font-weight:800;margin:4px 0 6px">Viajar n\u00e3o precisa zerar o seu progresso</div><div style="font-size:14px;color:var(--muted);margin-bottom:14px">O app monta um treino curto para manter o que voc\u00ea conquistou, com o que voc\u00ea vai ter no lugar.</div>'+lb('Onde voc\u00ea vai treinar')+chips('local',[['Somente peso do corpo, sem equipamentos','Quarto / ao ar livre'],['Academia de hotel: halteres, esteira e poucos aparelhos','Academia do hotel'],['El\u00e1sticos e halteres leves','El\u00e1sticos']])+lb('Dias por semana')+chips('dias',[[2,'2'],[3,'3'],[4,'4']])+lb('Tempo por treino')+chips('min',[[20,'20 min'],[30,'30 min'],[45,'45 min']])+lb('Dura\u00e7\u00e3o da viagem')+chips('sem',[[1,'1 semana'],[2,'2 semanas'],[3,'3 semanas']])+'<div style="font-size:13px;color:var(--muted);margin:2px 0 12px">Isso gera um treino novo e conta como 1 das suas gera\u00e7\u00f5es do m\u00eas. O treino atual fica salvo no seu hist\u00f3rico. Quando voltar, gere o seu treino normal.</div><button type="button" class="btn btn-p" style="width:100%;min-height:48px" onclick="ferGerar()">Montar meu treino de f\u00e9rias</button><button type="button" class="btn btn-s" style="width:100%;margin-top:8px" onclick="ferFechar()">Voltar</button></div>'}
+function ferFechar(){var o=document.getElementById('fer-ov');if(o)o.remove()}
+function ferGerar(){var F=__FER;var lugar={'Somente peso do corpo, sem equipamentos':'quarto de hotel ou ao ar livre, s\u00f3 com o peso do corpo','Academia de hotel: halteres, esteira e poucos aparelhos':'academia de hotel, com halteres, esteira e poucos aparelhos','El\u00e1sticos e halteres leves':'s\u00f3 com el\u00e1sticos e halteres leves'}[F.local]||F.local;window.__ferias={dias:F.dias,min:F.min,sem:F.sem,mat:F.local,det:'TREINO DE F\u00c9RIAS: o aluno est\u00e1 viajando por '+F.sem+' semana(s) e vai treinar em '+lugar+'. Mantenha o objetivo do aluno com um treino de manuten\u00e7\u00e3o: curto, eficiente e poss\u00edvel nesse local; priorize exerc\u00edcios multiarticulares, circuitos e bi-sets com pouco descanso; volume menor que o normal; nada que dependa de aparelho que o local n\u00e3o tem. Nomeie o programa come\u00e7ando com "F\u00e9rias".'};ferFechar();try{show('workout')}catch(e){}generateWorkoutRun(false)}
+</script>
 </body>
 </html>
 
