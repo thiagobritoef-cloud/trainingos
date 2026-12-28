@@ -1,4 +1,4 @@
-var V = 'tos-v15';
+var V = 'tos-v16';
 self.addEventListener('install', function(e) {
   self.skipWaiting();
 });
