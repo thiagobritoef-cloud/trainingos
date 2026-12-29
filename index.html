@@ -657,6 +657,7 @@ td{padding:10px 8px 10px 0;border-bottom:1px solid var(--border);vertical-align:
           </select>
           <div style="font-size:12px;color:var(--muted);margin-top:4px">O número de exercícios e de séries de cada dia é montado para caber nesse tempo.</div>
         </div>
+        <div class="fg"><label>Exercícios conjugados (Bi Set e Super Set)</label><select id="p-conj"><option value="">Tanto faz</option><option value="bi">Prefiro Bi Set (2 exercícios do mesmo músculo)</option><option value="super">Prefiro Super Set (2 músculos opostos)</option><option value="sem">Prefiro poucos conjugados</option></select><div style="font-size:12px;color:var(--muted);margin-top:4px">Seu método pode pedir exercícios conjugados em alguns treinos. Aqui você escolhe o tipo que prefere.</div></div>
         <div class="fg">
           <label>Duração do programa (semanas)</label>
           <select id="p-dur">
@@ -1717,7 +1718,7 @@ setVal('p-city', p.cidade || '');
   setVal('p-goal', p.objetivo || 'Hipertrofia');
   setVal('p-goal-desc', p.objetivo_detalhado || '');
   setVal('p-dur', p.duracao || 4);
-  setVal('p-tempo', p.tempo_treino || 60);
+  setVal('p-tempo', p.tempo_treino || 60); setVal('p-conj', p.pref_conjugado || '');
   setVal('p-mat', p.materiais || ''); try{gateMat();}catch(e){}
   setVal('p-rest', p.restricoes || '');
 }
@@ -1755,7 +1756,7 @@ cidade: ((document.getElementById('p-city') || {}).value || '').trim().slice(0, 
     objetivo: document.getElementById('p-goal').value,
     objetivo_detalhado: document.getElementById('p-goal-desc').value.trim(),
     duracao: parseInt(document.getElementById('p-dur').value) || 4,
-    tempo_treino: parseInt(document.getElementById('p-tempo').value) || 60,
+    tempo_treino: parseInt(document.getElementById('p-tempo').value) || 60, pref_conjugado: document.getElementById('p-conj').value || null,
     materiais: document.getElementById('p-mat').value.trim(),
     restricoes: document.getElementById('p-rest').value.trim(),
     updated_at: new Date().toISOString()
